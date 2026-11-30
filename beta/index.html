@@ -102,6 +102,7 @@ textarea{padding:6px 8px;border:1px solid var(--bd);border-radius:6px;font:inher
 .aist{margin-top:10px;font-size:12px}
 .aist summary{pointer-events:auto!important;font-size:12px;text-transform:none;letter-spacing:0;color:var(--acc)}
 .verbar.beta{background:#fff4e0;border-color:#f0d9a8}
+#btnSaveCloud,#chkBackupLbl,#tokenCard{display:none!important}
 #lock{position:fixed;inset:0;background:rgba(20,26,38,.97);z-index:50;display:none;align-items:center;justify-content:center}
 #lock .card{width:360px}
 </style>
@@ -118,7 +119,7 @@ textarea{padding:6px 8px;border:1px solid var(--bd);border-radius:6px;font:inher
   </div>
 </div>
 
-<div class="verbar beta"><span>Versione <b>beta 7.0</b> — stessi dati della stabile: si può passare dall'una all'altra in ogni momento</span><a href="../">← Torna alla versione stabile</a></div>
+<div class="verbar beta"><span>Versione <b>beta 7.0</b> in <b>sola consultazione</b>: le modifiche fatte qui non vengono salvate (per salvare usare la stabile)</span><a href="../">← Torna alla versione stabile</a></div>
 <h1>Simulatore economico — Box Pratolungo</h1>
 <div class="sub">Appalto principale + nuove uscite previste + vendite box (anticipo alla prenotazione, saldo al rogito). IVA trimestrale per cassa. La colonna <b>Eff.</b> consolida i movimenti realmente avvenuti e <b>blocca la riga</b>: per correggerla si toglie la spunta. I dati sono cifrati sul cloud e si sbloccano con la password personale.</div>
 <div class="saveinfo" id="saveInfo"></div>
@@ -249,11 +250,12 @@ textarea{padding:6px 8px;border:1px solid var(--bd);border-radius:6px;font:inher
   <div class="btns">
     <button id="btnSaveCloud">Salva su cloud</button>
     <button class="sec" id="btnReload">Ricarica dal cloud</button>
-    <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut);white-space:nowrap;margin:0"><input type="checkbox" id="chkBackup" checked style="width:16px;height:16px"> scarica anche backup locale</label>
+    <label id="chkBackupLbl" style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut);white-space:nowrap;margin:0"><input type="checkbox" id="chkBackup" checked style="width:16px;height:16px"> scarica anche backup locale</label>
     <button class="sec" id="btnExp">Esporta scenario (JSON)</button>
     <button class="sec" id="btnImp">Importa scenario</button>
     <input type="file" id="fileImp" accept=".json" style="display:none;width:auto">
   </div>
+  <div class="warn" style="margin-top:0;margin-bottom:10px"><b>Beta in sola consultazione:</b> qui non si salva lo scenario sul cloud. Le modifiche servono solo per provare e si perdono ricaricando la pagina. Per salvare davvero usare la versione stabile. Sul cloud la beta scrive soltanto la chiave API e lo storico dei consigli, senza toccare altro.</div>
   <div class="note"><b>Come funziona:</b> chi apre la pagina inserisce solo la propria password: i dati arrivano dal cloud cifrati e vengono sbloccati in locale; la password identifica anche l'utente nei salvataggi e nel log. «Salva su cloud» ricifra e pubblica. Il backup locale (JSON) è in chiaro: conservarlo in un posto sicuro.</div>
 </div>
 
@@ -1435,6 +1437,30 @@ function renderStorico(){
     '<details class="aist"><summary>'+dTime(c.t)+' — '+(c.u||'')+(c.q?' — «'+c.q.replace(/</g,'&lt;').slice(0,70)+'»':'')+'</summary><div class="aiout">'+mdHtml(c.a)+'</div></details>').join('');
 }
 const chiaveAI=()=> (payloadExtra && payloadExtra.claudeKey) || '';
+// La beta non salva lo scenario: «Salva su cloud» è disattivato.
+salvaCloud=async function(){ alert('Nella beta il salvataggio è disattivato: le modifiche restano solo in questa pagina. Per salvare usare la versione stabile.'); return false; };
+// Scrive sul cloud solo un'aggiunta (chiave API, consiglio) partendo dai dati più recenti
+// del cloud: movimenti, date e parametri restano esattamente come li ha salvati la stabile.
+async function patchCloud(cosa,fn){
+  if(!masterKey || !cloudDoc) throw new Error('accedere prima con la password');
+  if(!ghToken) throw new Error('token GitHub assente nei dati (aggiornarlo dalla versione stabile)');
+  const r0=await fetch(apiURL()+'?ref='+CONFIG.branch+'&_='+Date.now(),{headers:{Accept:'application/vnd.github+json'}});
+  if(!r0.ok) throw new Error('lettura dal cloud HTTP '+r0.status);
+  const j0=await r0.json();
+  const doc=JSON.parse(txd.decode(unb64(j0.content.replace(/\n/g,''))));
+  const p=JSON.parse(txd.decode(await aesDec(masterKey,doc.payload)));
+  fn(p);
+  if(p.S){ if(!Array.isArray(p.S.log)) p.S.log=[]; p.S.log.unshift({t:new Date().toISOString(),u:S.par.utente||'—',msg:'[beta] '+cosa}); if(p.S.log.length>200) p.S.log.length=200; }
+  const payload=await aesEnc(masterKey,txe.encode(JSON.stringify(p)));
+  const contenuto=JSON.stringify({v:1,users:doc.users,payload},null,1);
+  const r=await fetch(apiURL(),{method:'PUT',headers:{Authorization:'Bearer '+ghToken,Accept:'application/vnd.github+json','Content-Type':'application/json'},
+    body:JSON.stringify({message:'Beta — '+cosa+' — '+(S.par.utente||'')+' — '+new Date().toISOString(),content:b64(txe.encode(contenuto)),branch:CONFIG.branch,sha:j0.sha})});
+  if(!r.ok) throw new Error('scrittura sul cloud HTTP '+r.status+(r.status===401?' (token GitHub scaduto: aggiornarlo dalla stabile)':r.status===409?' (dati cambiati nel frattempo: riprovare)':''));
+  remoteSha=(await r.json()).content.sha;
+  cloudDoc.users=doc.users; cloudDoc.payload=payload;
+  payloadExtra=Object.assign({},p); delete payloadExtra.token; delete payloadExtra.S;
+  return p;
+}
 function statoChiave(){
   const i=document.getElementById('aiKeyInfo'); if(!i) return;
   if(!masterKey){ i.textContent='Accedere con la password per gestire la chiave.'; return; }
@@ -1456,18 +1482,14 @@ document.getElementById('btnAiKey').onclick=async()=>{
   catch(e){ info.textContent='✗ Rete non disponibile: riprovare.'; info.style.color='#b23231'; return; }
   if(r.status===401){ info.textContent='✗ Chiave rifiutata (401): controllare di averla copiata per intero.'; info.style.color='#b23231'; return; }
   if(!r.ok && r.status!==429 && r.status!==529){ let t=''; try{ t=(await r.json()).error.message; }catch(e){} info.textContent='✗ Risposta HTTP '+r.status+(t?': '+t:''); info.style.color='#b23231'; return; }
-  const prec=payloadExtra.claudeKey;
-  payloadExtra.claudeKey=k;
-  log('Chiave API Claude aggiornata');
-  const ok=await salvaCloud();
-  if(ok){ el.value=''; statoChiave(); }
-  else { if(prec) payloadExtra.claudeKey=prec; else delete payloadExtra.claudeKey; statoChiave(); }
+  try{ await patchCloud('chiave API Claude aggiornata',p=>{ p.claudeKey=k; }); el.value=''; statoChiave(); info.textContent+=' — salvata (cifrata) sul cloud.'; }
+  catch(e){ info.textContent='✗ Chiave valida ma non salvata: '+e.message; info.style.color='#b23231'; }
 };
 document.getElementById('btnAiKeyDel').onclick=async()=>{
   if(!chiaveAI()){ statoChiave(); return; }
   if(!confirm('Rimuovere la chiave API dai dati cifrati? Il tasto consigli smetterà di funzionare finché non se ne inserisce un\'altra.')) return;
-  const prec=payloadExtra.claudeKey; delete payloadExtra.claudeKey; log('Chiave API Claude rimossa');
-  if(!(await salvaCloud())) payloadExtra.claudeKey=prec;
+  try{ await patchCloud('chiave API Claude rimossa',p=>{ delete p.claudeKey; }); }
+  catch(e){ alert('Rimozione non riuscita: '+e.message); }
   statoChiave();
 };
 document.getElementById('btnAiPrompt').onclick=()=>{
@@ -1492,10 +1514,13 @@ document.getElementById('btnAi').onclick=async()=>{
     }
     const testo=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').trim();
     out.innerHTML=mdHtml(testo); out.style.display='block';
-    S.consigli=[{t:new Date().toISOString(),u:S.par.utente,q,model,a:testo}].concat(S.consigli||[]).slice(0,10);
-    log('Consigli richiesti a Claude'+(q?' — «'+q.slice(0,60)+'»':''));
-    renderStorico(); renderLog();
-    st.textContent='✓ Risposta ricevuta ('+model+'). Per conservarla nello storico condiviso premere «Salva su cloud».'; st.style.color='var(--ok)';
+    const nuovo={t:new Date().toISOString(),u:S.par.utente,q,model,a:testo};
+    S.consigli=[nuovo].concat(S.consigli||[]).slice(0,10);
+    renderStorico();
+    st.textContent='✓ Risposta ricevuta ('+model+'). Salvataggio nello storico…'; st.style.color='var(--ok)';
+    try{ await patchCloud('consiglio di Claude archiviato',p=>{ p.S.consigli=[nuovo].concat(p.S.consigli||[]).slice(0,10); });
+      st.textContent='✓ Risposta ricevuta ('+model+') e archiviata nello storico condiviso.'; }
+    catch(e){ st.textContent='✓ Risposta ricevuta ('+model+'), ma non archiviata sul cloud: '+e.message; st.style.color='#a8760a'; }
   }catch(e){ st.textContent='✗ Richiesta non riuscita: '+e.message; st.style.color='#b23231'; }
   finally{ btn.disabled=false; }
 };
