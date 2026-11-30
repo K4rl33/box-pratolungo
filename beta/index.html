@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulatore Box Pratolungo (beta)</title>
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--ink:#1a2233;--mut:#6b7385;--acc:#1f5fbf;--ok:#1d7a3e;--ko:#b23231;--bd:#dde1e8}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1150px;font:14px/1.45 -apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);padding:18px 16px 40px}
+h1{font-size:20px;margin:0 0 3px}
+h2{font-size:13px;margin:0 0 12px;text-transform:uppercase;letter-spacing:.05em;color:var(--acc)}
+.sub{color:var(--mut);font-size:12px;margin-bottom:4px;max-width:900px}
+.saveinfo{font-size:12px;color:var(--mut);margin-bottom:2px}
+.saveinfo b{color:var(--ink)}
+.cloudline{font-size:12px;margin-bottom:16px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+details.card{padding:10px 18px}
+details.card[open]{padding:10px 18px 16px}
+label{display:block;font-size:11px;color:var(--mut);margin-bottom:3px;white-space:nowrap}
+input,select{padding:6px 8px;border:1px solid var(--bd);border-radius:6px;font:inherit;background:#fbfcff;width:100%}
+input:focus{outline:2px solid #bcd3f5}
+input:disabled,select:disabled{background:#eef0f4;color:var(--mut);cursor:default}
+tr.lock td{background:#f5f9f6}
+tr.lock input:disabled,tr.lock select:disabled{background:transparent;border-color:transparent;color:var(--ink);font-weight:500}
+button.del:disabled{color:#c3c8d2;cursor:default}
+.evt{color:var(--acc);font-weight:600}
+tr.evt td{background:#f4f7fd}
+input[type=checkbox]{width:18px;height:18px;cursor:pointer;vertical-align:middle}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:12.5px;width:100%}
+th{text-align:left;color:var(--mut);font-weight:600;padding:5px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:4px 8px;border-bottom:1px solid #eef0f4;white-space:nowrap;vertical-align:middle}
+td input{padding:4px 6px;font-size:12.5px}
+input.dt{width:118px} input.n1{width:74px} input.n2{width:52px} input.tx{width:100%;min-width:116px}
+select.tp{width:auto;min-width:96px;max-width:170px;padding:4px 2px 4px 4px;font-size:12.5px}
+.salrow{display:flex;align-items:center;gap:3px;margin-top:3px}
+.salpre{font-size:11px;color:var(--acc);font-weight:700}
+.boxrow input.n2{width:44px}
+button.mini{padding:2px 7px;font-size:11px;font-weight:600;background:#e8edf6;color:var(--acc);border-radius:5px}
+.salgem{font-size:11px;color:var(--mut);margin-left:2px}
+.salgem a{color:var(--acc)}
+.salgem.diff{color:#a8760a}
+.verbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#eaf1fb;border:1px solid #cfdcf0;border-radius:8px;padding:6px 12px;margin-bottom:12px;font-size:12px}
+.verbar a{color:var(--acc);font-weight:700;text-decoration:none}
+.chartbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.chartbar button{padding:4px 10px;font-size:12px}
+#chartWrap{position:relative}
+#chart{width:100%;height:340px;cursor:crosshair;touch-action:none;display:block}
+#chartTip{position:absolute;pointer-events:none;background:#1a2233;color:#fff;font-size:11.5px;line-height:1.4;border-radius:6px;padding:6px 8px;max-width:320px;display:none;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#chartTip b{color:#fff}
+#chartTip .tv{font-size:13px;font-weight:700}
+input.dtsal{color:var(--acc)}
+input.dtsal.fissata{color:var(--ink);font-weight:600;border-color:#b9c6da}
+tr.lock .salpre{color:var(--mut)}
+#tabUsc td,#tabBase td,#tabUsc th,#tabBase th{padding-left:4px;padding-right:4px}
+#tabBase input.dt,#tabUsc input.dt{padding-left:4px;padding-right:2px}
+.num{text-align:right}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.kpi .card{margin:0;padding:11px 14px}
+.kpi .v{font-size:19px;font-weight:700;margin-top:2px}
+.kpi .l{font-size:11px;color:var(--mut)}
+.ok{color:var(--ok)} .ko{color:#b23231}
+.badge{display:inline-block;padding:3px 12px;border-radius:20px;font-weight:700;font-size:13px}
+.badge.ok{background:#e2f3e8;color:var(--ok)} .badge.ko{background:#fae4e4;color:#b23231}
+button{background:var(--acc);color:#fff;border:0;border-radius:7px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.sec{background:#e8edf6;color:var(--acc)}
+button:hover{filter:brightness(1.08)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.small{font-size:11px;color:var(--mut)}
+summary{cursor:pointer;font-weight:600;color:var(--acc);padding:6px 0;font-size:13.5px}
+.neg{color:#b23231;font-weight:600}
+.warn{background:#fff8e1;border:1px solid #f0e0a0;border-radius:8px;padding:8px 10px;font-size:12px;margin-top:10px}
+.del{background:none;border:0;color:#b23231;cursor:pointer;font-size:14px;padding:0 4px}
+tr.todo td{background:#fff6d9}
+.eff{color:var(--ok);font-weight:700}
+.prev{color:var(--mut)}
+.late{color:#a8760a;font-weight:600}
+.note{font-size:11px;color:var(--mut);margin-top:10px}
+#tabs{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0 12px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--bg);z-index:20;padding-top:6px}
+#tabs button{background:none;color:var(--mut);border-radius:8px 8px 0 0;padding:8px 13px;font-weight:600;border:1px solid transparent;border-bottom:none;margin-bottom:-1px}
+#tabs button.on{background:var(--card);color:var(--acc);border-color:var(--bd)}
+#tabs button .cnt{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:9px;background:#fff1cc;color:#8a6100;font-size:11px}
+[data-tab].hid{display:none!important}
+details.card[data-tab]>summary{list-style:none;pointer-events:none;color:var(--acc);font-size:13px;text-transform:uppercase;letter-spacing:.05em;padding:4px 0 8px}
+details.card[data-tab]>summary::-webkit-details-marker{display:none}
+.fbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0 10px}
+.fbar input,.fbar select{width:auto;padding:5px 7px;font-size:12.5px}
+.fbar input[type=search]{min-width:200px}
+.fbar .fl{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut);margin:0}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--acc)}
+th.sortable[data-dir]::after{content:' ▲';font-size:9px}
+th.sortable[data-dir="-1"]::after{content:' ▼'}
+textarea{padding:6px 8px;border:1px solid var(--bd);border-radius:6px;font:inherit;background:#fbfcff;width:100%;resize:vertical}
+.aiout{margin-top:12px;border:1px solid #cfdcf0;background:#f6f9fe;border-radius:8px;padding:12px 16px;font-size:13.5px;line-height:1.55}
+.aiout h3,.aiout h4{margin:10px 0 4px;font-size:14px;color:var(--acc)}
+.aiout ul,.aiout ol{margin:4px 0 6px 0;padding-left:20px}
+.aiout p{margin:5px 0}
+.aipre{white-space:pre-wrap;font-size:11px;background:#f4f5f8;padding:10px;border-radius:6px;max-height:340px;overflow:auto}
+.aist{margin-top:10px;font-size:12px}
+.aist summary{pointer-events:auto!important;font-size:12px;text-transform:none;letter-spacing:0;color:var(--acc)}
+.verbar.beta{background:#fff4e0;border-color:#f0d9a8}
+#lock{position:fixed;inset:0;background:rgba(20,26,38,.97);z-index:50;display:none;align-items:center;justify-content:center}
+#lock .card{width:360px}
+</style>
+</head>
+<body>
+<div id="lock">
+  <div class="card">
+    <h2>Simulatore Box Pratolungo · beta</h2>
+    <div class="small" id="lockMsg">Dati protetti: inserisci la tua password personale.</div>
+    <input type="password" id="lockPw" placeholder="Password" style="margin:12px 0" autocomplete="current-password">
+    <button id="btnLogin" style="width:100%">Entra</button>
+    <div class="small" id="lockErr" style="color:#b23231;margin-top:8px"></div>
+    <div class="small" style="margin-top:10px"><a href="../" style="color:var(--acc)">← Apri la versione stabile</a></div>
+  </div>
+</div>
+
+<div class="verbar beta"><span>Versione <b>beta 7.0</b> — stessi dati della stabile: si può passare dall'una all'altra in ogni momento</span><a href="../">← Torna alla versione stabile</a></div>
+<h1>Simulatore economico — Box Pratolungo</h1>
+<div class="sub">Appalto principale + nuove uscite previste + vendite box (anticipo alla prenotazione, saldo al rogito). IVA trimestrale per cassa. La colonna <b>Eff.</b> consolida i movimenti realmente avvenuti e <b>blocca la riga</b>: per correggerla si toglie la spunta. I dati sono cifrati sul cloud e si sbloccano con la password personale.</div>
+<div class="saveinfo" id="saveInfo"></div>
+<div class="cloudline" id="cloudStatus">Caricamento dati dal cloud…</div>
+
+<nav id="tabs"></nav>
+<div class="kpi">
+  <div class="card"><div class="l">Verdetto</div><div class="v" id="kVerd"></div></div>
+  <div class="card"><div class="l">Cassa effettiva ad oggi</div><div class="v" id="kEff"></div><div class="small" id="kEffN"></div></div>
+  <div class="card"><div class="l">Box nello scenario</div><div class="v" id="kBox"></div><div class="small" id="kBoxN"></div></div>
+  <div class="card"><div class="l">Cassa minima</div><div class="v" id="kMin"></div><div class="small" id="kMinD"></div></div>
+  <div class="card"><div class="l">Cassa finale</div><div class="v" id="kFin"></div></div>
+</div>
+
+<div class="card" data-tab="panoramica">
+  <h2>Andamento cassa</h2>
+  <div class="chartbar">
+    <button class="sec" data-z="all">Tutto</button>
+    <button class="sec" data-z="24">24 mesi</button>
+    <button class="sec" data-z="12">12 mesi</button>
+    <button class="sec" data-z="6">6 mesi</button>
+    <button class="sec" data-z="3">3 mesi</button>
+    <button class="sec" data-z="in">＋</button>
+    <button class="sec" data-z="out">－</button>
+    <span class="small" id="chartRange"></span>
+  </div>
+  <div id="chartWrap"><svg id="chart"></svg><div id="chartTip"></div></div>
+  <div class="small">Linea blu: cassa progressiva. Verticale verde: oggi. Tratteggio rosso: margine di sicurezza. <b>Rotellina</b> = zoom, <b>trascina</b> = spostati nel tempo, <b>doppio clic</b> = vista completa; passando il mouse la linea tratteggiata mostra la cassa del giorno e i movimenti.</div>
+  <div id="warnBox"></div>
+</div>
+
+<div class="card" data-tab="parametri">
+  <h2>Parametri</h2>
+  <div class="fields">
+    <div><label>Capitale iniziale al 07/07/2026 (€)</label><input type="number" id="cap0" value="0" step="100"></div>
+    <div><label>Data odierna (consolidamento)</label><input type="date" id="oggi" value="2026-07-09"></div>
+    <div><label>Prezzo medio box (imponibile €)</label><input type="number" id="prezzo" value="65000" step="1000"></div>
+    <div><label>IVA vendita box (%)</label><input type="number" id="ivabox" value="22" step="1"></div>
+    <div><label>Anticipo alla prenotazione (%)</label><input type="number" id="ant" value="20" step="5"></div>
+    <div><label>Anticipo per box (€) — equivalente</label><input type="number" id="antEur" value="13000" step="500"></div>
+    <div><label>Data rogito (saldi)</label><input type="date" id="rogito" value="2028-01-15"></div>
+    <div><label>Margine sicurezza cassa (€)</label><input type="number" id="margine" value="0" step="5000"></div>
+    <div><label>Interesse trim. IVA (%)</label><input type="number" id="intiva" value="1" step="0.1"></div>
+    <div><label>F24 ritenute automatico</label><select id="f24rit"><option value="1">Sì — 16 del mese dopo</option><option value="0">No</option></select></div>
+    <div><label>SAL uscita: pagamento (gg dalla firma)</label><input type="number" id="ggsal" value="45" step="1"></div>
+    <div><label>SAL entrata: incasso (gg dalla firma)</label><input type="number" id="ggsalE" value="15" step="1"></div>
+    <div><label>Utente (dalla password)</label><input type="text" id="utente" value="—" disabled></div>
+  </div>
+  <div class="note">NB: acconti incassati da persone fisiche prima del rogito richiedono fideiussione ex D.lgs 122/2005 — da verificare col notaio. I movimenti con data passata e non consolidati sono evidenziati in giallo (da riconciliare). Cambiando il termine di pagamento dei SAL si ricalcolano le scadenze di tutte le righe con «SAL firmato il», tranne quelle già consolidate.</div>
+</div>
+
+<div class="card" data-tab="vendite">
+  <h2>Vendite box per trimestre</h2>
+  <div class="tw"><table id="tabVend"><thead><tr><th>Data incasso anticipo</th><th>N. box previsti</th><th class="num">di cui venduti</th><th class="num">Da vendere</th><th>Eff.</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="btns">
+    <button class="sec" id="btnAddQ">+ trimestre</button>
+    <button id="btnMin">Trova N minimo di box</button>
+    <span class="small">Mantiene fissi i trimestri consolidati e distribuisce i box aggiuntivi sugli altri, cercando il minimo che tiene la cassa ≥ margine.</span>
+  </div>
+  <div class="note"><b>Box venduti:</b> la tabella è la previsione. Quando arriva un acconto lo si registra nei «Movimenti appalto / affitti» con tipo <b>«Acconto box»</b>, indicando il numero di box e il prezzo imponibile per box. L'app toglie da sola quei box dalla previsione, partendo dal primo trimestre previsto non consolidato (colonna «di cui venduti»), e mette al rogito il saldo dei box venduti: <b>prezzo − acconti incassati</b>, con l'IVA della riga dell'acconto. Non serve più correggere a mano il numero dei box previsti.</div>
+</div>
+
+<div class="card" data-tab="uscite">
+  <h2>Nuove uscite previste</h2>
+  <div class="fbar" id="fbUsc"><input type="search" id="fuQ" placeholder="Cerca descrizione…"><span class="small" id="fuInfo"></span></div>
+  <div class="tw"><table id="tabUsc"><thead><tr><th>Descrizione</th><th>Data</th><th class="num">Imponibile €</th><th class="num">IVA %</th><th class="num">IVA €</th><th class="num">Ritenuta €</th><th class="num">Altre spese €</th><th class="num">Totale banca €</th><th>Eff.</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="btns"><button class="sec" id="btnAddU">+ voce</button></div>
+  <div class="note"><b>Come compilare:</b> in ogni casella il numero che hai, <b>0</b> dove non c'è. <b>Totale banca = Imponibile + IVA + Altre spese − Ritenuta</b>: è il movimento che vedi sul conto, ed è quello che muove la cassa. La <b>IVA %</b> è solo una scorciatoia per riempire l'IVA in euro (che resta sempre sovrascrivibile). Se di una spesa conosci <i>solo</i> il totale del conto, mettilo tutto in <b>Altre spese</b>: la cassa è corretta e l'IVA resta fuori dalla liquidazione finché non arriva la fattura.</div>
+</div>
+
+<details class="card" open data-tab="movimenti"><summary>Movimenti appalto / affitti (modificabili)</summary>
+  <div class="fbar" id="fbBase">
+    <input type="search" id="fbQ" placeholder="Cerca voce…">
+    <select id="fbTipo"><option value="">Tutti i tipi</option><option value="E">Entrate</option><option value="U">Uscite</option><option value="SE">SAL entrata</option><option value="SU">SAL uscita</option><option value="AB">Acconti box</option><option value="SAL">Tutti i SAL</option></select>
+    <select id="fbStato"><option value="">Tutti gli stati</option><option value="eff">Effettivi</option><option value="prev">Previsti</option><option value="late">Da riconciliare</option></select>
+    <label class="fl">dal <input type="date" id="fbDa"></label><label class="fl">al <input type="date" id="fbA"></label>
+    <button class="sec mini" id="fbReset" type="button">Azzera filtri</button>
+    <span class="small" id="fbInfo"></span>
+  </div>
+  <div class="tw"><table id="tabBase"><thead><tr><th>Data</th><th>Voce</th><th>Tipo</th><th class="num">Imponibile €</th><th class="num">IVA %</th><th class="num">IVA €</th><th class="num">Ritenuta €</th><th class="num">Altre spese €</th><th class="num">Totale banca €</th><th>Eff.</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="btns"><button class="sec" id="btnAddB">+ movimento</button>
+    <button class="sec" id="btnSalAuto">Classifica le voci SAL</button>
+    <span class="small">Mette il tipo giusto su tutte le righe con «SAL» nel nome, senza spostare incassi e pagamenti.</span></div>
+  <div class="note">Stesse regole della tabella sopra. Sulle <b>entrate</b> la ritenuta è quella che il cliente trattiene a te: riduce l'incasso e basta. Sulle <b>uscite</b> è quella che trattieni tu al professionista: riduce il bonifico oggi e torna come <b>F24 ritenute</b> il 16 del mese successivo (movimento generato in automatico, disattivabile nei Parametri).<br><b>SAL:</b> scegliendo nel <b>Tipo</b> «SAL uscita» o «SAL entrata», la <b>Data</b> diventa la data di firma/presentazione del SAL e il movimento di cassa si sposta da solo: <b>+45 giorni</b> per i SAL in uscita (pagamento all'impresa), <b>+15 giorni</b> per quelli in entrata (incasso) — termini modificabili nei Parametri. Sotto la data di firma compare la scadenza in azzurro: è calcolata, ma <b>si può scrivere sopra la data reale</b> se il SAL viene pagato o incassato prima o dopo (svuotando quel campo si torna al calcolo automatico). In calendario appare anche la riga azzurra «SAL presentato».<br><b>Firma Belotti = partenza del pagamento (dalla 6.1):</b> la data di firma scritta sulla riga «Incasso n SAL» vale anche per «Pagam. n SAL»: il pagamento a Trentini cade da solo a firma + 45 giorni. Basta scrivere (o correggere) la firma dell'incasso. Sul pagamento si può comunque scrivere a mano una firma diversa (resta in arancio, con il collegamento «↺ segui firma Belotti» per riagganciarla) oppure la data reale di pagamento nel campo azzurro. Le righe consolidate non si muovono.<br><b>Acconto box:</b> per gli acconti dei clienti scegliere il tipo «Acconto box» e scrivere sotto il numero di box e il prezzo imponibile per box; gli importi della riga sono quelli realmente incassati (IVA con l'aliquota del contratto). Per un secondo acconto dello stesso box si usa ancora «Acconto box» con n. box = 0. Cambiando tipo la scadenza non si muove: è la data di firma che viene ricalcolata all'indietro. Consolidando la riga la scadenza resta fissata a quella data anche se in seguito si cambia il termine.</div>
+</details>
+
+<details class="card" open data-tab="iva"><summary>Liquidazioni IVA trimestrali (per cassa)</summary>
+  <div class="tw"><table id="tabIva"><thead><tr><th>Periodo</th><th>Scadenza</th><th class="num">Debito</th><th class="num">Credito</th><th class="num">Riporto</th><th class="num">Versamento (+int.)</th><th class="num">Credito a nuovo</th></tr></thead><tbody></tbody></table></div>
+</details>
+
+<details class="card" open data-tab="cassa"><summary>Movimenti di cassa (cronologici)</summary>
+  <div class="fbar" id="fbMov">
+    <input type="search" id="fmQ" placeholder="Cerca voce…">
+    <select id="fmStato"><option value="">Tutti gli stati</option><option value="eff">Effettivi</option><option value="prev">Previsti</option><option value="late">Da riconciliare</option><option value="evt">SAL presentati</option></select>
+    <select id="fmSegno"><option value="">Entrate e uscite</option><option value="in">Solo entrate</option><option value="out">Solo uscite</option></select>
+    <label class="fl">dal <input type="date" id="fmDa"></label><label class="fl">al <input type="date" id="fmA"></label>
+    <button class="sec mini" id="fmReset" type="button">Azzera filtri</button>
+    <span class="small" id="fmInfo"></span>
+  </div>
+  <div class="tw"><table id="tabMov"><thead><tr><th>Data</th><th>Voce</th><th>Stato</th><th class="num">Entrata</th><th class="num">Uscita</th><th class="num">Cassa</th></tr></thead><tbody></tbody></table></div>
+</details>
+
+<details class="card" open data-tab="log"><summary>Log modifiche</summary>
+  <div class="tw"><table id="tabLog"><thead><tr><th>Quando</th><th>Chi</th><th>Azione</th></tr></thead><tbody></tbody></table></div>
+  <div class="btns"><button class="sec" id="btnClearLog">Svuota log</button></div>
+</details>
+
+<div class="card" data-tab="consigli" id="aiCard">
+  <h2>Consigli operativi con Claude</h2>
+  <div class="small">Claude legge i dati inseriti (vendite, acconti, SAL, uscite, cassa prevista) e propone spunti concreti: quanti box vendere e entro quando, range di prezzo, se accelerare o frenare, rischi di cassa e cose da fare nei prossimi mesi. Sono spunti da valutare, non decisioni.</div>
+  <div class="fields" style="margin-top:12px">
+    <div style="grid-column:1/-1"><label>Domanda specifica (facoltativa)</label><textarea id="aiQ" rows="2" placeholder="es. Conviene anticipare i rogiti a giugno 2027? Posso alzare il prezzo degli ultimi box?"></textarea></div>
+    <div style="grid-column:span 2"><label>Modello</label><select id="aiModel"><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (consigliato)</option><option value="claude-opus-5-5">Claude Opus 5.5 (più approfondito)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (più veloce)</option></select></div>
+  </div>
+  <div class="btns"><button id="btnAi">💡 Chiedi consigli a Claude</button><button class="sec" id="btnAiPrompt" type="button">Vedi i dati che invio</button><span class="small" id="aiStato"></span></div>
+  <div id="aiOut" class="aiout" style="display:none"></div>
+  <details id="aiPromptBox" style="display:none;margin-top:10px"><summary>Dati inviati a Claude</summary><pre id="aiPromptTxt" class="aipre"></pre></details>
+  <div id="aiStorico"></div>
+  <details class="sub2" id="aiKeyCard" style="margin-top:14px"><summary>Chiave API Anthropic</summary>
+    <div class="small" style="margin-top:6px">Serve una chiave API di Anthropic (console.anthropic.com → API Keys), a consumo: ogni richiesta costa pochi centesimi. La chiave viene <b>cifrata insieme ai dati</b> come il token GitHub, vale per entrambi gli utenti e non finisce nei backup locali. La versione stabile la conserva intatta.</div>
+    <div class="fields" style="margin-top:10px"><div style="grid-column:1/-1"><label>Chiave API</label><input type="password" id="aiKey" autocomplete="off" placeholder="sk-ant-…"></div></div>
+    <div class="btns"><button id="btnAiKey" type="button">Verifica e salva la chiave</button><button class="sec" id="btnAiKeyDel" type="button">Rimuovi chiave</button><span class="small" id="aiKeyInfo"></span></div>
+  </details>
+</div>
+
+<div class="card" data-tab="impostazioni">
+  <h2>Salvataggio</h2>
+  <div class="btns">
+    <button id="btnSaveCloud">Salva su cloud</button>
+    <button class="sec" id="btnReload">Ricarica dal cloud</button>
+    <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mut);white-space:nowrap;margin:0"><input type="checkbox" id="chkBackup" checked style="width:16px;height:16px"> scarica anche backup locale</label>
+    <button class="sec" id="btnExp">Esporta scenario (JSON)</button>
+    <button class="sec" id="btnImp">Importa scenario</button>
+    <input type="file" id="fileImp" accept=".json" style="display:none;width:auto">
+  </div>
+  <div class="note"><b>Come funziona:</b> chi apre la pagina inserisce solo la propria password: i dati arrivano dal cloud cifrati e vengono sbloccati in locale; la password identifica anche l'utente nei salvataggi e nel log. «Salva su cloud» ricifra e pubblica. Il backup locale (JSON) è in chiaro: conservarlo in un posto sicuro.</div>
+</div>
+
+<details class="card" id="tokenCard" data-tab="impostazioni">
+  <summary>Token GitHub — aggiornalo se il salvataggio dà «HTTP 401»</summary>
+  <div class="small" style="margin-top:6px">Il token GitHub è custodito dentro i dati cifrati e serve solo per scrivere sul cloud. Quando scade (o viene revocato) il salvataggio fallisce con <b>HTTP 401</b>: qui se ne inserisce uno nuovo senza toccare password e dati.</div>
+  <div class="small" style="margin-top:8px">Come generarne uno nuovo: <b>github.com/settings/personal-access-tokens/new</b> → <i>Only select repositories</i> → <b>box-pratolungo</b> → <i>Repository permissions</i> → <b>Contents: Read and write</b> → scadenza lunga (max 366 giorni, oppure «No expiration») → <i>Generate token</i> e copiare la stringa che inizia con <code>github_pat_</code>.</div>
+  <div class="fields" style="margin-top:12px">
+    <div style="grid-column:1/-1"><label>Nuovo token GitHub</label><input type="password" id="newToken" autocomplete="off" placeholder="github_pat_…"></div>
+  </div>
+  <div class="btns"><button id="btnUpdToken">Verifica e salva il nuovo token</button>
+    <span class="small" id="tokenInfo"></span></div>
+  <div class="small" style="margin-top:6px">Il token viene provato su GitHub prima di essere accettato; se è valido viene ricifrato insieme ai dati e pubblicato sul cloud, quindi vale anche per l'altro utente.</div>
+</details>
+
+<div class="card" id="setupCard" style="display:none" data-tab="impostazioni">
+  <h2 id="setupTitle">Attiva protezione (prima configurazione)</h2>
+  <div class="small">I dati verranno cifrati (AES-256) e sbloccabili con due password personali. La password usata all'accesso determina l'utente. Il token GitHub viene custodito dentro i dati cifrati: nessuno dei due dovrà più incollarlo.</div>
+  <div class="fields" style="margin-top:12px">
+    <div><label>Nome utente 1</label><input type="text" id="suNome1" value="PC CARLO"></div>
+    <div><label>Password utente 1</label><input type="password" id="suPw1" autocomplete="new-password"></div>
+    <div><label>Nome utente 2</label><input type="text" id="suNome2" value="PC PAPÀ"></div>
+    <div><label>Password utente 2</label><input type="password" id="suPw2" autocomplete="new-password"></div>
+    <div><label>Token GitHub (Contents: read-write)</label><input type="password" id="suToken" autocomplete="off"></div>
+  </div>
+  <div class="btns"><button id="btnSetup">Attiva protezione e salva su cloud</button></div>
+  <div class="small" style="margin-top:6px">Consiglio: password non banali (almeno 8-10 caratteri): proteggono sia i dati sia il token. Se le dimenticate entrambe, i dati cifrati non sono recuperabili: tenere un backup JSON locale.</div>
+</div>
+
+<script>
+'use strict';
+// ================== CONFIGURAZIONE CLOUD ==================
+const CONFIG={owner:'K4rl33',repo:'box-pratolungo',file:'dati.json',branch:'main'};
+const APP_VER = '7.0 beta del 30/11/2026';
+function oggiLocale(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+// ==========================================================
+// base: [data, voce, tipo, imponibile, aliquota%, effettivo 0/1, IVA €, ritenuta €, altre spese €, scadenza SAL fissata]
+//   tipo: 'E' entrata · 'U' uscita · 'SE' SAL in entrata · 'SU' SAL in uscita · 'AB' acconto box
+//   per gli acconti box: indice 10 = n. box venduti con quell'acconto (0 = acconto
+//   ulteriore di un box già contato), indice 11 = prezzo imponibile per box.
+//   indice 12 (solo SAL uscita): 1 = firma scritta a mano, non segue quella dell'incasso.
+//   per i SAL la data è quella di firma e il movimento cade a +ggsal giorni;
+//   l'indice 9 congela la scadenza quando la riga viene consolidata.
+// usc:  [descrizione, data, imponibile, aliquota%, effettivo, IVA €, ritenuta €, altre spese €]
+// vend: [data, n. box, effettivo]
+// Le posizioni 0..5 (base) e 0..4 (usc) sono quelle delle versioni <= 5.3: i
+// salvataggi vecchi si aprono senza conversioni e i tre nuovi importi vengono
+// ricavati in normalizza() (IVA = imponibile × aliquota, ritenuta e altre = 0),
+// quindi i numeri dello scenario restano identici a prima.
+const B = {imp:3, al:4, eff:5, iva:6, rit:7, alt:8, sal:9, nbox:10, prz:11, fman:12};   // indici riga «base»
+const U = {imp:2, al:3, eff:4, iva:5, rit:6, alt:7};   // indici riga «usc»
+const DEF = {
+ base: [], usc: [], vend: [],
+ par: {cap0:0, oggi:'2026-07-09', prezzo:65000, ivabox:22, ant:20, rogito:'2028-01-15', margine:0, intiva:1, f24rit:1, ggsal:45, ggsalE:15, utente:'—'},
+ log: [],
+ meta: {saveT:null, saveU:null}
+};
+DEF.par.oggi = oggiLocale();
+let S = JSON.parse(JSON.stringify(DEF));
+
+const r2 = x => Math.round((+x||0)*100)/100;
+const nz = x => (x===undefined||x===null||x==='') ? null : +x;
+function migraRiga(r,M){
+  // IVA dedotta dall'aliquota SENZA arrotondare e importi esistenti non toccati:
+  // uno scenario salvato con le versioni <= 5.3 dà esattamente gli stessi totali.
+  if(nz(r[M.iva])===null) r[M.iva]=(+r[M.imp]||0)*(+r[M.al]||0)/100;
+  if(nz(r[M.rit])===null) r[M.rit]=0;
+  if(nz(r[M.alt])===null) r[M.alt]=0;
+  r[M.imp]=+r[M.imp]||0; r[M.iva]=+r[M.iva]||0; r[M.rit]=+r[M.rit]||0; r[M.alt]=+r[M.alt]||0;
+  r[M.al]=+r[M.al]||0;
+}
+function totRiga(r,M){ return r2((+r[M.imp]||0)+(+r[M.iva]||0)+(+r[M.alt]||0)-(+r[M.rit]||0)); }
+function vuotaRiga(r,M){ return !(+r[M.imp]||0) && !(+r[M.iva]||0) && !(+r[M.rit]||0) && !(+r[M.alt]||0); }
+
+function addGiorni(ds,n){
+  if(!ds) return '';
+  const d=new Date(ds+'T12:00:00');
+  if(isNaN(d.getTime())) return '';
+  d.setDate(d.getDate()+(+n||0));
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+const TIPI = {E:'Entrata', U:'Uscita', SE:'SAL entrata', SU:'SAL uscita', AB:'Acconto box'};
+// nel menù il termine è scritto accanto al tipo: «SAL uscita (45 gg)»
+const etichettaTipo = k => isSal(k) ? TIPI[k]+' ('+ggSal(k)+' gg)' : TIPI[k];
+const isSal = t => t==='SE'||t==='SU';
+const isEntrata = t => t==='E'||t==='SE'||t==='AB';
+const isBox = t => t==='AB';
+// giorni fra firma del SAL e cassa: 45 in uscita (pagamento all'impresa),
+// 15 in entrata (incasso)
+function ggSal(t,par){ par=par||S.par; return +(t==='SE' ? par.ggsalE : par.ggsal)||0; }
+// data in cui il movimento tocca la cassa: per i SAL è la firma + quei giorni,
+// salvo scadenza già congelata dal consolidamento
+function dataMov(r,par){
+  if(!isSal(r[2])) return r[0];
+  return r[B.sal] || addGiorni(r[0], ggSal(r[2],par));
+}
+// SAL coordinati: «Incasso 2 SAL» e «Pagam. 2 SAL» sono lo stesso SAL. La firma è
+// una sola: l'incasso cade a firma + ggsalE, il pagamento a firma + ggsal.
+function numSal(v){
+  const m=/(\d+)\s*[°ªº]?\s*sal\b|\bsal\s*n?[°.]?\s*(\d+)/i.exec(v||'');
+  return m ? +(m[1]||m[2]) : null;
+}
+function gemelloSal(row){
+  if(!isSal(row[2])) return null;
+  const n=numSal(row[1]); if(n===null) return null;
+  const t = row[2]==='SE' ? 'SU' : 'SE';
+  return S.base.find(r=>r!==row && r[2]===t && numSal(r[1])===n) || null;
+}
+// Aggancio automatico: il pagamento a Trentini parte dalla firma di Belotti, cioè
+// dalla data di firma della riga «Incasso n SAL». Si salta se il pagamento è già
+// consolidato o se la sua firma è stata scritta a mano (indice fman).
+function sincronizzaSal(){
+  let n=0;
+  for(const r of S.base){
+    if(r[2]!=='SU' || r[B.eff] || r[B.fman]) continue;
+    const g=gemelloSal(r);
+    if(!g || g[2]!=='SE' || !g[0] || r[0]===g[0]) continue;
+    r[0]=g[0]; n++;
+  }
+  return n;
+}
+
+function normalizza(){
+  S.base.forEach(r=>{
+    if(r.length<6) r[5]=0;
+    migraRiga(r,B);
+    if(r[B.sal]===undefined||r[B.sal]===null) r[B.sal]='';
+    if(r[B.sal] && !isSal(r[2])){            // formato 5.5: colonna «SAL firmato il» separata
+      r[2] = r[2]==='E' ? 'SE' : 'SU';
+      r[0] = r[B.sal]; r[B.sal]='';
+    }
+    if(isBox(r[2])){
+      if(nz(r[B.nbox])===null) r[B.nbox]=1;
+      if(!(+r[B.prz])) r[B.prz]=+S.par.prezzo||0;
+      r[B.nbox]=+r[B.nbox]||0; r[B.prz]=+r[B.prz]||0;
+    }
+  });
+  S.usc.forEach(r=>{ if(r.length<5) r[4]=0; migraRiga(r,U); });
+  S.vend.forEach(r=>{ if(r.length<3) r[2]=0; });
+  if(!S.par.oggi) S.par.oggi='2026-07-09';
+  if(!S.par.utente) S.par.utente='—';
+  if(S.par.f24rit===undefined||S.par.f24rit===null) S.par.f24rit=1;
+  if(!S.par.ggsal) S.par.ggsal=45;
+  if(S.par.ggsalE===undefined||S.par.ggsalE===null||S.par.ggsalE==='') S.par.ggsalE=15;
+  if(!Array.isArray(S.log)) S.log=[];
+  if(!S.meta) S.meta={saveT:null,saveU:null};
+  const ns=sincronizzaSal();
+  if(ns) log('Pagamenti SAL agganciati alla firma dell\'incasso (Belotti): '+ns+(ns===1?' riga aggiornata':' righe aggiornate'));
+}
+
+const eur = v => v.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const dIT = s => { const [y,m,d]=s.split('-'); return d+'/'+m+'/'+y; };
+const dTime = iso => { const d=new Date(iso);
+  return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+const dOggi=()=>new Date().toISOString().slice(2,10).replace(/-/g,'');
+
+// ---------------- log ----------------
+function log(msg){
+  S.log.unshift({t:new Date().toISOString(), u:S.par.utente||'—', msg});
+  if(S.log.length>200) S.log.length=200;
+}
+function renderLog(){
+  const tl=document.querySelector('#tabLog tbody'); tl.innerHTML='';
+  for(const e of S.log.slice(0,100)){
+    const tr=document.createElement('tr');
+    for(const v of [dTime(e.t), e.u, e.msg]){ const c=document.createElement('td'); c.textContent=v; tr.append(c); }
+    tl.append(tr);
+  }
+}
+function renderSaveInfo(){
+  const el=document.getElementById('saveInfo');
+  const v='Versione app: <b>'+APP_VER+'</b> · ';
+  el.innerHTML = v + (S.meta.saveT
+    ? 'Ultimo salvataggio: <b>'+dTime(S.meta.saveT)+'</b> — <b>'+S.meta.saveU+'</b>'
+    : 'nessun salvataggio registrato.');
+}
+function segnaSalvataggio(tipo){
+  S.meta={saveT:new Date().toISOString(), saveU:S.par.utente||'—'};
+  log(tipo);
+}
+
+// ---------------- crittografia ----------------
+const txe=new TextEncoder(), txd=new TextDecoder();
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function deriveKey(pw,salt,iter){
+  const km=await crypto.subtle.importKey('raw',txe.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function aesEnc(key,buf){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf);
+  return {iv:b64(iv),ct:b64(ct)};
+}
+async function aesDec(key,obj){
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(obj.iv)},key,unb64(obj.ct));
+}
+
+// ---------------- cloud (GitHub, dati cifrati) ----------------
+let ghToken=null, remoteSha=null, masterKey=null, cloudDoc=null, currentUser=null;
+// campi in più del pacchetto cifrato (es. chiave API della beta): vanno conservati a ogni salvataggio
+let payloadExtra={};
+function setCloudStatus(msg,ok){ const el=document.getElementById('cloudStatus'); if(el){ el.textContent=msg; el.style.color=ok?'#1d7a3e':'#a8760a'; } }
+function apiURL(){ return 'https://api.github.com/repos/'+CONFIG.owner+'/'+CONFIG.repo+'/contents/'+CONFIG.file; }
+
+async function caricaCloud(silente){
+  try{
+    const r=await fetch(apiURL()+'?ref='+CONFIG.branch+'&_='+Date.now(),{headers:{Accept:'application/vnd.github+json'}});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    remoteSha=j.sha;
+    const doc=JSON.parse(txd.decode(unb64(j.content.replace(/\n/g,''))));
+    if(doc.users && doc.payload){
+      cloudDoc=doc;
+      if(masterKey){ await sbloccaPayload(); setCloudStatus('✓ Dati ricaricati dal cloud — accesso come '+currentUser,true); }
+      else { document.getElementById('lock').style.display='flex'; document.getElementById('lockPw').focus(); setCloudStatus('Dati cifrati caricati: inserire la password.',true); }
+    } else if(doc.users && !doc.payload){
+      cloudDoc=doc;
+      setCloudStatus('Struttura protetta senza dati: completare la configurazione.',false);
+      document.getElementById('setupCard').style.display='block';
+    } else {
+      // formato in chiaro (prima configurazione)
+      S=doc; normalizza(); S.par.oggi=oggiLocale(); buildTables(); refresh();
+      document.getElementById('setupCard').style.display='block';
+      setCloudStatus('⚠ Dati NON ancora protetti: importare lo scenario se necessario e attivare la protezione qui sotto.',false);
+    }
+    return true;
+  }catch(e){
+    if(String(e.message).indexOf('404')>=0){
+      document.getElementById('setupCard').style.display='block';
+      setCloudStatus('Primo avvio: il file dati non esiste ancora. Importare lo scenario e attivare la protezione qui sotto (il file verrà creato già cifrato).',false);
+      return false;
+    }
+    if(!silente) alert('Caricamento dal cloud non riuscito: '+e.message);
+    setCloudStatus('⚠ Dati cloud non disponibili ('+e.message+').',false);
+    return false;
+  }
+}
+async function sbloccaPayload(){
+  const payload=JSON.parse(txd.decode(await aesDec(masterKey,cloudDoc.payload)));
+  ghToken=payload.token||null;
+  payloadExtra=Object.assign({},payload); delete payloadExtra.token; delete payloadExtra.S;
+  S=payload.S; normalizza();
+  S.par.oggi=oggiLocale();
+  if(currentUser) S.par.utente=currentUser;
+  buildTables(); refresh();
+}
+async function tentaLogin(){
+  const pw=document.getElementById('lockPw').value;
+  const err=document.getElementById('lockErr');
+  if(!pw){ err.textContent='Inserire la password.'; return; }
+  err.textContent='Verifica…';
+  for(const u of cloudDoc.users){
+    try{
+      const dk=await deriveKey(pw,unb64(u.salt),u.iter||600000);
+      const raw=await aesDec(dk,u.wrap);
+      masterKey=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+      currentUser=u.name;
+      await sbloccaPayload();
+      document.getElementById('lock').style.display='none';
+      document.getElementById('lockPw').value='';
+      err.textContent='';
+      log('Accesso di '+currentUser);
+      renderLog();
+      setCloudStatus('✓ Dati caricati dal cloud — accesso come '+currentUser+(S.meta.saveT?(' · ultimo salvataggio '+dTime(S.meta.saveT)+' ('+S.meta.saveU+')'):''),true);
+      verificaToken();
+      return;
+    }catch(e){}
+  }
+  err.textContent='Password non riconosciuta.';
+}
+async function salvaCloud(){
+  if(!cloudDoc || !cloudDoc.users || !masterKey){ alert('Prima attivare la protezione (riquadro in fondo alla pagina).'); return; }
+  if(!ghToken){ apriPannelloToken('Nessun token presente: incollane uno qui per poter salvare sul cloud.'); alert('Token GitHub non presente nei dati cifrati: inserirne uno nel riquadro «Token GitHub» in fondo alla pagina.'); return false; }
+  segnaSalvataggio('Salvato su cloud');
+  renderSaveInfo();
+  const payload=await aesEnc(masterKey,txe.encode(JSON.stringify(Object.assign({},payloadExtra,{token:ghToken,S}))));
+  const contenuto=JSON.stringify({v:1,users:cloudDoc.users,payload},null,1);
+  const body={message:'Salvataggio '+(S.par.utente||'')+' — '+new Date().toISOString(),content:b64(txe.encode(contenuto)),branch:CONFIG.branch};
+  try{
+    try{
+      const r0=await fetch(apiURL()+'?ref='+CONFIG.branch+'&_='+Date.now());
+      if(r0.ok) body.sha=(await r0.json()).sha;
+    }catch(e0){}
+    if(!body.sha && remoteSha) body.sha=remoteSha;
+    const r=await fetch(apiURL(),{
+      method:'PUT',
+      headers:{Authorization:'Bearer '+ghToken,Accept:'application/vnd.github+json','Content-Type':'application/json'},
+      body:JSON.stringify(body)
+    });
+    if(!r.ok){
+      if(r.status===401||r.status===403) apriPannelloToken('Il token GitHub non è più valido: incollane uno nuovo qui sotto.');
+      throw new Error('HTTP '+r.status+(r.status===401?' — token non valido o scaduto: aprire il riquadro «Token GitHub» in fondo alla pagina e inserirne uno nuovo (i dati restano al sicuro)':r.status===404?' — repo non trovato o permessi mancanti':''));
+    }
+    const j=await r.json(); remoteSha=j.content.sha;
+    cloudDoc.payload=payload;
+    if(document.getElementById('chkBackup').checked){
+      const a=document.createElement('a');
+      a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(S,null,1));
+      a.download=dOggi()+'_backup_scenario_box_pratolungo.json'; a.click();
+    }
+    setCloudStatus('✓ Salvato sul cloud (cifrato) — '+dTime(new Date().toISOString())+' ('+S.par.utente+')',true);
+    refresh();
+    return true;
+  }catch(e){ alert('Salvataggio sul cloud non riuscito: '+e.message); return false; }
+}
+
+// ---------------- token GitHub: scadenza e sostituzione ----------------
+function apriPannelloToken(msg,scrolla){
+  const c=document.getElementById('tokenCard'); if(!c) return;
+  c.open=true;
+  const info=document.getElementById('tokenInfo');
+  if(msg && info){ info.textContent=msg; info.style.color='#b23231'; }
+  if(scrolla!==false) c.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function parseScadenza(s){
+  const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})\s*(UTC|[+-]\d{2}:?\d{2})?/.exec(String(s).trim());
+  if(!m) return null;
+  let iso=m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4]+':'+m[5]+':'+m[6];
+  const z=m[7];
+  if(!z||z==='UTC') iso+='Z';
+  else iso+=(z.length===5? z.slice(0,3)+':'+z.slice(3) : z);
+  const d=new Date(iso);
+  return isNaN(d.getTime())?null:d;
+}
+async function verificaToken(){
+  const info=document.getElementById('tokenInfo');
+  if(!ghToken){ apriPannelloToken('Nessun token presente nei dati cifrati: inserirne uno per poter salvare.'); return false; }
+  let r;
+  try{
+    r=await fetch('https://api.github.com/repos/'+CONFIG.owner+'/'+CONFIG.repo+'?_='+Date.now(),
+      {headers:{Authorization:'Bearer '+ghToken,Accept:'application/vnd.github+json'}});
+  }catch(e){ return null; }
+  if(r.status===401){ apriPannelloToken('⚠ Token scaduto o revocato: il salvataggio sul cloud non funzionerà finché non ne inserisci uno nuovo qui sotto.'); return false; }
+  if(r.status===404){ apriPannelloToken('⚠ Il token non ha accesso al repository '+CONFIG.owner+'/'+CONFIG.repo+' (serve il permesso Contents: Read and write).'); return false; }
+  if(!r.ok) return null;
+  if(!info) return true;
+  const d=parseScadenza(r.headers.get('github-authentication-token-expiration')||'');
+  if(d){
+    const gg=Math.ceil((d.getTime()-Date.now())/86400000);
+    info.textContent='Token valido fino al '+dTime(d.toISOString())+' — '+gg+' giorni.';
+    info.style.color = gg<=15 ? '#a8760a' : 'var(--mut)';
+    if(gg<=15) apriPannelloToken(null,false);
+  } else {
+    info.textContent='Token valido.';
+    info.style.color='var(--mut)';
+  }
+  return true;
+}
+async function aggiornaToken(){
+  const el=document.getElementById('newToken'), info=document.getElementById('tokenInfo');
+  const t=el.value.trim();
+  if(!t){ alert('Incollare il nuovo token GitHub.'); return; }
+  if(!cloudDoc || !cloudDoc.users || !masterKey){ alert('Prima accedere con la propria password.'); return; }
+  info.textContent='Verifica del token su GitHub…'; info.style.color='var(--mut)';
+  let r;
+  try{
+    r=await fetch('https://api.github.com/repos/'+CONFIG.owner+'/'+CONFIG.repo+'?_='+Date.now(),
+      {headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}});
+  }catch(e){ info.textContent='Rete non disponibile: riprovare.'; info.style.color='#b23231'; return; }
+  if(r.status===401){ info.textContent='✗ Token rifiutato da GitHub (401): controllare di averlo copiato per intero e che non sia già scaduto.'; info.style.color='#b23231'; return; }
+  if(r.status===404){ info.textContent='✗ Token valido ma senza accesso a '+CONFIG.owner+'/'+CONFIG.repo+': rigenerarlo selezionando quel repository con «Contents: Read and write».'; info.style.color='#b23231'; return; }
+  if(!r.ok){ info.textContent='✗ GitHub ha risposto HTTP '+r.status+'.'; info.style.color='#b23231'; return; }
+  const prec=ghToken;
+  ghToken=t;
+  log('Token GitHub aggiornato');
+  const ok=await salvaCloud();
+  if(ok){
+    el.value='';
+    info.textContent='✓ Nuovo token verificato e salvato (cifrato) sul cloud.';
+    info.style.color='var(--ok)';
+    verificaToken();
+  } else {
+    ghToken=prec;
+    info.textContent='✗ Token verificato ma salvataggio non riuscito: riprovare.';
+    info.style.color='#b23231';
+  }
+}
+async function attivaProtezione(){
+  const n1=document.getElementById('suNome1').value.trim(), p1=document.getElementById('suPw1').value;
+  const n2=document.getElementById('suNome2').value.trim(), p2=document.getElementById('suPw2').value;
+  const tk=document.getElementById('suToken').value.trim();
+  if(!n1||!p1||!n2||!p2||!tk){ alert('Compilare nomi, password e token.'); return; }
+  if(p1===p2){ alert('Le due password devono essere diverse (identificano chi lavora).'); return; }
+  const raw=crypto.getRandomValues(new Uint8Array(32));
+  masterKey=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+  const users=[];
+  for(const [nm,pw] of [[n1,p1],[n2,p2]]){
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    const dk=await deriveKey(pw,salt,600000);
+    users.push({name:nm,salt:b64(salt),iter:600000,wrap:await aesEnc(dk,raw)});
+  }
+  cloudDoc={v:1,users,payload:null};
+  ghToken=tk; currentUser=n1; S.par.utente=n1;
+  log('Protezione attivata: utenti '+n1+' / '+n2);
+  document.getElementById('setupCard').style.display='none';
+  document.getElementById('suPw1').value=''; document.getElementById('suPw2').value=''; document.getElementById('suToken').value='';
+  await salvaCloud();
+}
+
+// ---------------- motore di calcolo ----------------
+function scadIVA(y,q){ return [null,y+'-05-16',y+'-08-20',y+'-11-16',(y+1)+'-03-16'][q]; }
+function quarterOf(ds){ const [y,m]=ds.split('-').map(Number); return {y, q: Math.floor((m-1)/3)+1}; }
+function scadF24(ym){ let [y,m]=ym.split('-').map(Number); m++; if(m>12){m=1;y++;} return y+'-'+String(m).padStart(2,'0')+'-16'; }
+
+// I box venduti (righe «Acconto box») si tolgono dalla previsione partendo dal
+// primo trimestre previsto non consolidato; i trimestri consolidati restano.
+function scalaVendite(vend, nVend){
+  const out = vend.map(([d,n,eff])=>({d, orig:+n||0, n:+n||0, eff:eff?1:0, venduti:0}));
+  let resto = nVend;
+  const ord = out.filter(v=>!v.eff && v.d).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  for(const v of ord){
+    if(resto<=0) break;
+    const t=Math.min(v.n,resto); v.n-=t; v.venduti=t; resto-=t;
+  }
+  out.resto = resto;      // venduti oltre la previsione
+  return out;
+}
+
+function calcola(vend){
+  vend = vend || S.vend;
+  const p = S.par;
+  const inc=[], out=[];
+  for(const r of S.base){
+    if(!r[0]||vuotaRiga(r,B)) continue;
+    (isEntrata(r[2])?inc:out).push({d:dataMov(r,p), voce:r[1], imp:+r[B.imp]||0, iva:+r[B.iva]||0, rit:+r[B.rit]||0, alt:+r[B.alt]||0, eff:r[B.eff]?1:0});
+  }
+  for(const r of S.usc){
+    if(!r[1]||vuotaRiga(r,U)) continue;
+    out.push({d:r[1], voce:r[0], imp:+r[U.imp]||0, iva:+r[U.iva]||0, rit:+r[U.rit]||0, alt:+r[U.alt]||0, eff:r[U.eff]?1:0});
+  }
+  // box già venduti: righe «Acconto box» dei movimenti (importi reali)
+  const acc = S.base.filter(r=>isBox(r[2]) && r[0] && !vuotaRiga(r,B));
+  const nVend = acc.reduce((t,r)=>t+(+r[B.nbox]||0),0);
+  const sc = scalaVendite(vend, nVend);
+  let totBox=nVend, nPrev=0;
+  for(const v of sc){
+    const d=v.d, n=v.n, eff=v.eff;
+    if(!d||!n) continue; totBox+=+n; nPrev+=+n;
+    const imp = n*p.prezzo*p.ant/100;
+    inc.push({d, voce:'Anticipo '+n+' box', imp, iva: imp*p.ivabox/100, rit:0, alt:0, eff:eff?1:0});
+  }
+  if(nPrev>0){
+    const imp = nPrev*p.prezzo*(1-p.ant/100);
+    inc.push({d:p.rogito, voce:'Saldo '+nPrev+' box previsti al rogito', imp, iva: imp*p.ivabox/100, rit:0, alt:0, eff:0});
+  }
+  // saldo dei box venduti: prezzo di ogni box meno l'imponibile degli acconti
+  // incassati, con l'aliquota IVA della riga dell'acconto
+  if(acc.length){
+    let imp=0, iva=0;
+    for(const r of acc){
+      const s=(+r[B.nbox]||0)*(+r[B.prz]||0)-(+r[B.imp]||0);
+      imp+=s; iva+=s*(+r[B.al]||0)/100;
+    }
+    if(Math.abs(imp)>0.005)
+      inc.push({d:p.rogito, voce:'Saldo '+nVend+' box venduti al rogito (prezzo − acconti)', imp, iva, rit:0, alt:0, eff:0});
+  }
+  const deb={}, cred={};
+  for(const m of inc){ const {y,q}=quarterOf(m.d); deb[y*4+q]=(deb[y*4+q]||0)+m.iva; }
+  for(const m of out){ const {y,q}=quarterOf(m.d); cred[y*4+q]=(cred[y*4+q]||0)+m.iva; }
+  const keys=[...new Set([...Object.keys(deb),...Object.keys(cred)].map(Number))].sort((a,b)=>a-b);
+  const liq=[]; let carry=0;
+  for(const k of keys){
+    const q=((k-1)%4)+1, y=(k-q)/4;
+    const D=deb[k]||0, C=cred[k]||0, rip=carry;
+    const net=D-C-rip;
+    const vers=Math.max(0,net), intv=vers*p.intiva/100;
+    carry=Math.max(0,-net);
+    liq.push({per:q+'T '+y, scad:scadIVA(y,q), deb:D, cred:C, rip, vers:vers+intv, carry});
+  }
+  const mov=[{d:'2026-07-07',voce:'Capitale iniziale',m:p.cap0,eff:1}];
+  const cassaDi = m => m.imp+m.iva+(m.alt||0)-(m.rit||0);   // quello che passa in banca
+  for(const m of inc) mov.push({d:m.d,voce:m.voce,m:cassaDi(m),eff:m.eff});
+  for(const m of out) mov.push({d:m.d,voce:m.voce,m:-cassaDi(m),eff:m.eff});
+  for(const l of liq) if(l.vers>0.005) mov.push({d:l.scad,voce:'Versamento IVA '+l.per,m:-l.vers,eff:0});
+  // ritenute d'acconto trattenute sulle uscite: versamento con F24 il 16 del mese successivo
+  const ritM={};
+  for(const m of out) if((m.rit||0)>0.005){ const k=m.d.slice(0,7); ritM[k]=(ritM[k]||0)+m.rit; }
+  if(p.f24rit) for(const k of Object.keys(ritM))
+    mov.push({d:scadF24(k), voce:'F24 ritenute '+k.slice(5)+'/'+k.slice(0,4), m:-ritM[k], eff:0});
+  // SAL: la data di firma/presentazione compare in calendario come promemoria (non muove cassa)
+  for(const r of S.base) if(isSal(r[2]) && r[0] && !vuotaRiga(r,B))
+    mov.push({d:r[0], voce:'SAL presentato — '+(r[1]||'')+' ('+(r[2]==='SE'?'incasso':'pagamento')+' a '+ggSal(r[2],p)+' gg)', m:0, eff:0, evt:1});
+  mov.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  let c=0; for(const m of mov){ c+=m.m; m.cassa=c; }
+  const byd=new Map(); for(const m of mov) byd.set(m.d,m.cassa);
+  let minV=Infinity, minD=null;
+  for(const [d,v] of byd) if(v<minV){minV=v;minD=d;}
+  let cassaEff=0, nEff=0, overdue=0;
+  for(const m of mov){
+    if(m.evt){ m.late=false; continue; }          // promemoria SAL: non è un movimento
+    if(m.eff){ cassaEff+=m.m; nEff++; }
+    else if(m.d<=p.oggi) overdue++;
+    m.late = (!m.eff && m.d<=p.oggi);
+  }
+  return {mov, liq, totBox, nVend, nPrev, sc, minV, minD, fin:c, cassaEff, nEff, overdue};
+}
+
+function trovaMinimo(){
+  const fixed = S.vend.filter(v=>v[2] && v[1]>0);
+  const varDates = S.vend.filter(v=>!v[2]).map(v=>v[0]).filter(Boolean).sort();
+  if(!varDates.length) return null;
+  const nVend = S.base.filter(r=>isBox(r[2]) && r[0] && !vuotaRiga(r,B)).reduce((t,r)=>t+(+r[B.nbox]||0),0);
+  for(let k=nVend;k<=80;k++){
+    const counts=varDates.map(()=>0);
+    for(let j=0;j<k;j++) counts[j%varDates.length]++;
+    const trial = fixed.concat(varDates.map((d,i)=>[d,counts[i],0]));
+    const r=calcola(trial);
+    if(r.minV>=S.par.margine && r.fin>=S.par.margine){
+      S.vend = trial.sort((a,b)=>a[0]<b[0]?-1:1);
+      return r.totBox;
+    }
+  }
+  return null;
+}
+
+// ---------------- UI ----------------
+function inp(val,type,cb,cls,lbl,after){
+  const i=document.createElement('input'); i.type=type||'text'; i.value=val;
+  if(type==='number') i.step='any';
+  if(cls) i.className=cls;
+  let prev=val;
+  i.setVal=v=>{ i.value=v; prev=v; };            // aggiornamento da un'altra cella: niente log
+  i.addEventListener('change',()=>{
+    cb(i.value);
+    if(lbl) log(lbl+': '+prev+' → '+i.value);
+    prev=i.value;
+    if(after) after();
+    refresh();
+  });
+  return i;
+}
+function chk(val,cb,lbl){
+  const i=document.createElement('input'); i.type='checkbox'; i.checked=!!val;
+  i.title='Movimento effettivamente avvenuto (consolidato)';
+  i.addEventListener('change',()=>{
+    cb(i.checked?1:0);
+    if(lbl) log(lbl+(i.checked?' — consolidato (effettivo): riga bloccata':' — riportato a previsto: riga sbloccata'));
+    buildTables();     // blocca / sblocca subito la riga
+    refresh();
+  });
+  return i;
+}
+function td(el){ const t=document.createElement('td'); t.append(el); return t; }
+function delBtn(arr,i,lbl){ const b=document.createElement('button'); b.className='del'; b.textContent='✕'; b.title='Elimina riga';
+  b.onclick=()=>{arr.splice(i,1); log('Eliminata riga: '+lbl); buildTables(); refresh();}; return b; }
+
+// Le cinque celle degli importi + il totale calcolato (movimento di banca).
+// Imponibile / IVA € / Ritenuta € / Altre spese € sono i dati veri; la IVA % è
+// solo una scorciatoia ed è sempre allineata all'aliquota effettiva della riga.
+function celleImporti(row,M,lbl){
+  const tdTot=document.createElement('td'); tdTot.className='num';
+  tdTot.title='Imponibile + IVA + Altre spese − Ritenuta: è il movimento sul conto';
+  const sync=()=>{
+    iIva.setVal(r2(row[M.iva])); iAl.setVal(row[M.al]); iImp.setVal(r2(row[M.imp]));
+    tdTot.textContent=eur(totRiga(row,M));
+  };
+  const iImp=inp(r2(row[M.imp]),'number',v=>{ row[M.imp]=r2(v); row[M.iva]=r2(row[M.imp]*(+row[M.al]||0)/100); },'n1',lbl+' — imponibile',sync);
+  const iAl =inp(row[M.al],'number',v=>{ row[M.al]=+v||0; row[M.iva]=r2((+row[M.imp]||0)*row[M.al]/100); },'n2',lbl+' — IVA %',sync);
+  const iIva=inp(r2(row[M.iva]),'number',v=>{ row[M.iva]=r2(v); row[M.al]=(+row[M.imp]||0)>0 ? r2(row[M.iva]/row[M.imp]*100) : 0; },'n1',lbl+' — IVA €',sync);
+  const iRit=inp(r2(row[M.rit]),'number',v=>{ row[M.rit]=r2(v); },'n1',lbl+' — ritenuta d’acconto €',sync);
+  const iAlt=inp(r2(row[M.alt]),'number',v=>{ row[M.alt]=r2(v); },'n1',lbl+' — altre spese €',sync);
+  iRit.title='Ritenuta d’acconto trattenuta: non passa in banca oggi, si versa con F24';
+  iAlt.title='Cassa previdenziale, bolli, spese e ogni importo senza IVA a credito';
+  tdTot.textContent=eur(totRiga(row,M));
+  return [td(iImp),td(iAl),td(iIva),td(iRit),td(iAlt),tdTot];
+}
+
+// Riga consolidata = riga bloccata: si modifica solo dopo aver tolto la spunta «Eff.»
+function bloccaRiga(tr,eff){
+  if(!eff) return;
+  tr.classList.add('lock');
+  tr.title='Movimento consolidato: per correggerlo togliere la spunta «Eff.»';
+  tr.querySelectorAll('input:not([type=checkbox]),select,button').forEach(el=>el.disabled=true);
+}
+
+// Classificazione in blocco: le voci che contengono «SAL» diventano SAL entrata
+// o SAL uscita secondo il tipo che hanno già. Le date arretrano del termine, così
+// incassi e pagamenti restano il giorno in cui sono adesso.
+const paroleSAL = v => /\bsal\d*\b/i.test(v||'');
+function classificaSAL(){
+  const daFare = S.base.filter(r=>paroleSAL(r[1]) && !isSal(r[2]) && !r[B.eff]);
+  const bloccate = S.base.filter(r=>paroleSAL(r[1]) && !isSal(r[2]) && r[B.eff]).length;
+  if(!daFare.length){
+    alert(bloccate
+      ? (bloccate===1
+          ? 'Nessuna riga da classificare: l’unica voce SAL rimasta è consolidata. Per cambiarla va prima tolta la spunta «Eff.».'
+          : 'Nessuna riga da classificare: le '+bloccate+' voci SAL rimaste sono consolidate. Per cambiarle va prima tolta la spunta «Eff.».')
+      : 'Nessuna riga da classificare: le voci con «SAL» nel nome sono già a posto.');
+    return;
+  }
+  const e=daFare.filter(r=>r[2]==='E').length, u=daFare.length-e;
+  const msg=(daFare.length===1?'Trovata 1 riga con «SAL» nel nome:\n':'Trovate '+daFare.length+' righe con «SAL» nel nome:\n')
+    + (e?'  • '+e+(e===1?' entrata':' entrate')+' → SAL entrata ('+ggSal('SE')+' gg)\n':'')
+    + (u?'  • '+u+(u===1?' uscita':' uscite')+' → SAL uscita ('+ggSal('SU')+' gg)\n':'')
+    + '\nIncassi e pagamenti NON si spostano: la data della riga arretra del termine e diventa la data di firma, da correggere poi con quella vera.'
+    + (bloccate?'\n\n'+(bloccate===1?'1 riga consolidata non verrà toccata.':bloccate+' righe consolidate non verranno toccate.'):'')
+    + '\n\nProcedere?';
+  if(!confirm(msg)) return;
+  for(const r of daFare){
+    const t = r[2]==='E' ? 'SE' : 'SU';
+    r[0]=addGiorni(r[0],-ggSal(t));
+    r[2]=t;
+  }
+  log('Classificate '+daFare.length+' voci come SAL ('+e+' in entrata, '+u+' in uscita): le date sono diventate quelle di firma');
+  buildTables(); refresh();
+  setCloudStatus('✓ '+daFare.length+(daFare.length===1?' voce classificata':' voci classificate')+' come SAL: controllare le date di firma e salvare su cloud',true);
+}
+
+function buildTables(){
+  normalizza();
+  const tv=document.querySelector('#tabVend tbody'); tv.innerHTML='';
+  S.vend.forEach((row,i)=>{
+    const tr=document.createElement('tr');
+    const lbl='Vendite '+(row[0]?dIT(row[0]):'(senza data)');
+    const cV=document.createElement('td'); cV.className='num cvend';
+    const cR=document.createElement('td'); cR.className='num cresto';
+    tr.append(td(inp(row[0],'date',v=>row[0]=v,'dt',lbl+' — data')),
+      td(inp(row[1],'number',v=>row[1]=+v,'n2',lbl+' — n. box')),
+      cV, cR,
+      td(chk(row[2],v=>row[2]=v,lbl)), td(delBtn(S.vend,i,lbl)));
+    bloccaRiga(tr,row[2]);
+    tv.append(tr);
+  });
+  const tu=document.querySelector('#tabUsc tbody'); tu.innerHTML='';
+  const ordU=ordineUsc();
+  const fui=document.getElementById('fuInfo'); if(fui) fui.textContent=ordU.length===S.usc.length ? '' : ordU.length+' di '+S.usc.length;
+  ordU.forEach(i=>{ const row=S.usc[i];
+    const tr=document.createElement('tr');
+    const lbl='Uscita «'+row[0]+'»';
+    const cells=celleImporti(row,U,lbl);
+    tr.append(td(inp(row[0],'text',v=>row[0]=v,'tx',lbl+' — descrizione')),
+      td(inp(row[1],'date',v=>row[1]=v,'dt',lbl+' — data')),
+      ...cells,
+      td(chk(row[U.eff],v=>row[U.eff]=v,lbl)), td(delBtn(S.usc,i,lbl)));
+    bloccaRiga(tr,row[U.eff]);
+    tu.append(tr);
+  });
+  const tb=document.querySelector('#tabBase tbody'); tb.innerHTML='';
+  const ordB=ordineBase();
+  const fbi=document.getElementById('fbInfo'); if(fbi) fbi.textContent=ordB.length===S.base.length ? S.base.length+' righe' : ordB.length+' di '+S.base.length+' righe';
+  ordB.forEach(i=>{ const row=S.base[i];
+    const tr=document.createElement('tr');
+    const dMov=dataMov(row);
+    if(!row[B.eff] && dMov && dMov<=S.par.oggi) tr.classList.add('todo');
+    const lbl='Movimento «'+row[1]+'»';
+    const sel=document.createElement('select'); sel.className='tp';
+    sel.innerHTML=Object.keys(TIPI).map(k=>'<option value="'+k+'">'+etichettaTipo(k)+'</option>').join('');
+    sel.value=TIPI[row[2]]?row[2]:'E';
+    sel.addEventListener('change',()=>{
+      const prima=row[2], dopo=sel.value;
+      // passando da/a SAL la scadenza resta dov'è: si sposta la data di riferimento
+      // (da SAL a SAL cambia solo il termine: la data di firma non si tocca)
+      if(!isSal(prima)&&isSal(dopo)) row[0]=addGiorni(row[0],-ggSal(dopo));
+      else if(isSal(prima)&&!isSal(dopo)){ row[0]=row[B.sal]||addGiorni(row[0],ggSal(prima)); row[B.sal]=''; }
+      row[2]=dopo;
+      if(isBox(dopo)){
+        if(nz(row[B.nbox])===null) row[B.nbox]=1;
+        if(!(+row[B.prz])) row[B.prz]=+S.par.prezzo||0;
+      }
+      log(lbl+' — tipo: '+etichettaTipo(dopo)+(isSal(dopo)!==isSal(prima)
+        ? ' — la data '+(row[0]?dIT(row[0]):'—')+' ora è '+(isSal(dopo)?'la firma del SAL':'quella del movimento') : ''));
+      buildTables(); refresh();
+    });
+    let iScad=null;
+    const parola = row[2]==='SE' ? 'incasso' : 'pagamento';
+    const aggiornaScad=()=>{
+      if(!iScad) return;
+      iScad.setVal(dataMov(row));
+      iScad.classList.toggle('fissata', !!row[B.sal]);
+      iScad.title = row[B.sal]
+        ? 'Data reale di '+parola+', scritta a mano. Svuota il campo per tornare al calcolo automatico (firma + '+ggSal(row[2])+' giorni).'
+        : 'Scadenza calcolata: firma + '+ggSal(row[2])+' giorni. Se il '+parola+' avviene prima o dopo, scrivi qui la data reale.';
+    };
+    const gem=gemelloSal(row);
+    const agganciato = row[2]==='SU' && gem && gem[2]==='SE';
+    const iData=inp(row[0],'date',v=>{
+      row[0]=v;
+      if(agganciato) row[B.fman] = (v && v!==gem[0]) ? 1 : 0;   // firma scritta a mano sul pagamento
+    },'dt',lbl+(isSal(row[2])?' — data firma':' — data'),()=>{ aggiornaScad(); if(isSal(row[2])&&gem){ normalizza(); buildTables(); } });
+    const cellData=document.createElement('td'); cellData.append(iData);
+    if(isSal(row[2])){
+      iData.title='Data di firma / presentazione del SAL';
+      // seconda data: normalmente calcolata, ma si può scrivere quella vera
+      iScad=inp(dataMov(row),'date',v=>{
+        row[B.sal] = (v && v!==addGiorni(row[0],ggSal(row[2]))) ? v : '';
+      },'dt dtsal',lbl+' — data '+parola,aggiornaScad);
+      const wrap=document.createElement('div'); wrap.className='salrow';
+      const pre=document.createElement('span'); pre.className='salpre'; pre.textContent='→';
+      pre.title=parola.charAt(0).toUpperCase()+parola.slice(1);
+      wrap.append(pre,iScad); cellData.append(wrap);
+      aggiornaScad();
+      if(gem && !(row[B.eff] && row[2]==='SU' && row[0]!==gem[0])){
+        const w2=document.createElement('div'); w2.className='salrow';
+        const s2=document.createElement('span'); s2.className='salgem';
+        if(row[2]==='SE'){
+          s2.textContent='firma Belotti → pagamento Trentini '+dIT(dataMov(gem));
+          s2.title='Il pagamento «'+gem[1]+'» parte da questa firma (+'+ggSal('SU')+' gg)'+(gem[B.fman]?' — ma ha una firma scritta a mano':'');
+          if(gem[B.fman]) s2.classList.add('diff');
+        } else if(row[B.fman] && !row[B.eff]){
+          s2.textContent='firma scritta a mano · '; s2.classList.add('diff');
+          const a=document.createElement('a'); a.href='#'; a.textContent='↺ segui firma Belotti ('+dIT(gem[0])+')';
+          a.onclick=e=>{ e.preventDefault(); row[B.fman]=0; row[0]=gem[0]; log(lbl+' — firma riagganciata a quella dell\'incasso ('+dIT(gem[0])+')'); buildTables(); refresh(); };
+          s2.append(a);
+        } else {
+          s2.textContent='🔗 firma da «'+String(gem[1]).trim()+'»'+(gem[0]?' ('+dIT(gem[0])+')':'');
+          s2.title='La data di firma segue da sola quella dell\'incasso; si può scrivere a mano una data diversa';
+        }
+        w2.append(s2); cellData.append(w2);
+      }
+    }
+    const cellTipo=td(sel);
+    if(isBox(row[2])){
+      // n. box e prezzo per box: servono a scalare la previsione e a calcolare il saldo al rogito
+      const iN=inp(row[B.nbox],'number',v=>row[B.nbox]=Math.max(0,Math.round(+v||0)),'n2',lbl+' — n. box venduti');
+      iN.title='Box venduti con questo acconto (0 se è un ulteriore acconto di un box già contato)';
+      const iP=inp(row[B.prz],'number',v=>row[B.prz]=+v||0,'n1',lbl+' — prezzo imponibile per box');
+      iP.title='Prezzo di vendita imponibile per box: il saldo al rogito è prezzo − acconto';
+      const wrap=document.createElement('div'); wrap.className='salrow boxrow';
+      const l1=document.createElement('span'); l1.className='salpre'; l1.textContent='n.';
+      const l2=document.createElement('span'); l2.className='salpre'; l2.textContent='× €';
+      wrap.append(l1,iN,l2,iP); cellTipo.append(wrap);
+    }
+    tr.append(cellData,
+      td(inp(row[1],'text',v=>row[1]=v,'tx',lbl+' — voce')), cellTipo,
+      ...celleImporti(row,B,lbl),
+      td(chk(row[B.eff],v=>{ row[B.eff]=v; if(isSal(row[2])) row[B.sal]= v ? dataMov(row) : ''; },lbl)),
+      td(delBtn(S.base,i,lbl)));
+    bloccaRiga(tr,row[B.eff]);
+    tb.append(tr);
+  });
+  for(const k of Object.keys(S.par)){ const el=document.getElementById(k); if(el) el.value=S.par[k]; }
+}
+
+// ---------------- grafico cassa interattivo ----------------
+const CH={mov:[],margine:0,oggi:'',t0:null,t1:null,full:null,drag:null,hover:null};
+const DAY=86400000;
+const tOf=d=>new Date(d+'T12:00:00').getTime();
+const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+function drawChart(mov, margine, oggi){
+  CH.mov=mov; CH.margine=margine; CH.oggi=oggi;
+  if(!mov.length){ document.getElementById('chart').innerHTML=''; return; }
+  const a=tOf(mov[0].d), b=tOf(mov[mov.length-1].d);
+  CH.full=[a,b];
+  if(CH.t0===null||!CH.zoomed){ CH.t0=a; CH.t1=b; }
+  clampView(); renderChart();
+}
+function clampView(){
+  const [a,b]=CH.full; const pad=(b-a)*0.02||DAY;
+  let span=Math.max(CH.t1-CH.t0, 14*DAY);
+  span=Math.min(span,(b-a)+2*pad);
+  let t0=CH.t0; if(t0<a-pad) t0=a-pad; if(t0+span>b+pad) t0=b+pad-span;
+  CH.t0=t0; CH.t1=t0+span;
+}
+function cassaAl(t){ let v=null; for(const m of CH.mov){ if(tOf(m.d)<=t) v=m.cassa; else break; } return v===null?(CH.mov[0]?CH.mov[0].cassa:0):v; }
+function geomChart(){
+  const svg=document.getElementById('chart');
+  const W=Math.max(300,svg.clientWidth||1100), H=340, padL=64, padR=14, padT=12, padB=28;
+  return {svg,W,H,padL,padR,padT,padB};
+}
+function renderChart(){
+  const g0=geomChart(), {svg,W,H,padL,padR,padT,padB}=g0;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  const mov=CH.mov; if(!mov.length){ svg.innerHTML=''; return; }
+  const t0=CH.t0, t1=CH.t1;
+  const vis=mov.filter(m=>{const t=tOf(m.d); return t>=t0&&t<=t1;}).map(m=>m.cassa);
+  vis.push(cassaAl(t0), cassaAl(t1));
+  let lo=Math.min(CH.margine,...vis), hi=Math.max(CH.margine,...vis);
+  const span=(hi-lo)||1; lo-=span*.06; hi+=span*.06;
+  const X=t=>padL+(t-t0)/(t1-t0||1)*(W-padL-padR);
+  const Y=v=>padT+(hi-v)/(hi-lo)*(H-padT-padB);
+  CH.X=X; CH.Y=Y; CH.g=g0;
+  let g='<defs><clipPath id="cp"><rect x="'+padL+'" y="0" width="'+(W-padL-padR)+'" height="'+H+'"/></clipPath></defs>';
+  const step=Math.pow(10,Math.floor(Math.log10((hi-lo)/5)));
+  const nice=[1,2,2.5,5,10].map(m=>m*step).find(s=>(hi-lo)/s<=7)||step;
+  for(let v=Math.ceil(lo/nice)*nice; v<=hi; v+=nice){
+    g+='<line x1="'+padL+'" y1="'+Y(v)+'" x2="'+(W-padR)+'" y2="'+Y(v)+'" stroke="#eceff4"/>'+
+       '<text x="'+(padL-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="10" fill="#6b7385">'+(Math.abs(nice)<1000?(Math.round(v)||0).toLocaleString('it-IT'):(Math.round(v/1000)||0).toLocaleString('it-IT')+'k')+'</text>';
+  }
+  // tacche: mesi se la vista è corta, trimestri se lunga
+  const giorni=(t1-t0)/DAY, perMese=giorni<=500;
+  const passo = giorni<=120?1 : giorni<=500?(giorni<=250?1:2) : 3;
+  const d0=new Date(t0); let y=d0.getFullYear(), m=d0.getMonth();
+  if(!perMese) m=Math.floor(m/3)*3;
+  for(let k=0;k<80;k++){
+    const t=new Date(y,m,1,12).getTime();
+    if(t>t1) break;
+    if(t>=t0 && (perMese? (m%passo===0) : true)){
+      const lab = perMese ? MESI[m]+' '+String(y).slice(2) : (m/3+1)+'T'+String(y).slice(2);
+      g+='<line x1="'+X(t)+'" y1="'+padT+'" x2="'+X(t)+'" y2="'+(H-padB)+'" stroke="#f2f4f8"/>'+
+         '<text x="'+X(t)+'" y="'+(H-10)+'" text-anchor="middle" font-size="10" fill="#6b7385">'+lab+'</text>';
+    }
+    m+=perMese?1:3; if(m>11){ m-=12; y++; }
+  }
+  g+='<g clip-path="url(#cp)">';
+  g+='<rect x="'+padL+'" y="'+Y(CH.margine)+'" width="'+(W-padL-padR)+'" height="'+Math.max(0,H-padB-Y(CH.margine))+'" fill="#c0392b" opacity="0.06"/>';
+  g+='<line x1="'+padL+'" y1="'+Y(CH.margine)+'" x2="'+(W-padR)+'" y2="'+Y(CH.margine)+'" stroke="#b23231" stroke-dasharray="5 4" stroke-width="1"/>';
+  if(lo<0&&hi>0&&CH.margine!==0) g+='<line x1="'+padL+'" y1="'+Y(0)+'" x2="'+(W-padR)+'" y2="'+Y(0)+'" stroke="#9aa1af" stroke-width="1"/>';
+  const to=tOf(CH.oggi);
+  if(to>=t0&&to<=t1) g+='<line x1="'+X(to)+'" y1="'+padT+'" x2="'+X(to)+'" y2="'+(H-padB)+'" stroke="#1d7a3e" stroke-width="1.5" stroke-dasharray="2 3"/><text x="'+(X(to)+4)+'" y="'+(padT+12)+'" font-size="10" fill="#1d7a3e">oggi</text>';
+  let path='M'+X(tOf(mov[0].d))+' '+Y(mov[0].cassa), prev=mov[0].cassa;
+  for(let i=1;i<mov.length;i++){ const x=X(tOf(mov[i].d)); path+=' L'+x+' '+Y(prev)+' L'+x+' '+Y(mov[i].cassa); prev=mov[i].cassa; }
+  path+=' L'+X(Math.max(t1,tOf(mov[mov.length-1].d)))+' '+Y(prev);
+  g+='<path d="'+path+'" fill="none" stroke="#1f5fbf" stroke-width="2"/>';
+  g+='<g id="chHover"></g></g>';
+  svg.innerHTML=g;
+  const rg=document.getElementById('chartRange');
+  if(rg){ const f=t=>dIT(new Date(t).toISOString().slice(0,10)); rg.textContent=f(t0)+' – '+f(t1); }
+  if(CH.hover!==null) mostraHover(CH.hover);
+}
+function mostraHover(px){
+  const {padL,padR,padT,padB,W,H}=CH.g; const gh=document.getElementById('chHover'), tip=document.getElementById('chartTip');
+  if(!gh) return;
+  if(px<padL||px>W-padR){ gh.innerHTML=''; tip.style.display='none'; return; }
+  const t=CH.t0+(px-padL)/(W-padL-padR)*(CH.t1-CH.t0);
+  const ds=new Date(t).toISOString().slice(0,10);
+  const v=cassaAl(t);
+  gh.innerHTML='<line x1="'+px+'" y1="'+padT+'" x2="'+px+'" y2="'+(H-padB)+'" stroke="#1a2233" stroke-width="1" stroke-dasharray="4 3" opacity=".7"/>'+
+    '<circle cx="'+px+'" cy="'+CH.Y(v)+'" r="4" fill="#1f5fbf" stroke="#fff" stroke-width="1.5"/>';
+  // movimenti vicini (stesso giorno o entro ±mezza larghezza di 6 px)
+  const tolT=Math.max(DAY/2, 6/(W-padL-padR)*(CH.t1-CH.t0));
+  const vic=CH.mov.filter(m=>!m.evt && m.m!==0 && Math.abs(tOf(m.d)-t)<=tolT && m.voce!=='Capitale iniziale');
+  let h='<div>'+dIT(ds)+'</div><div class="tv">'+eur(v)+'</div>';
+  if(vic.length){
+    h+='<div style="margin-top:4px;border-top:1px solid #3a4459;padding-top:4px">'+vic.slice(0,6).map(m=>dIT(m.d).slice(0,5)+' · '+(m.voce.length>38?m.voce.slice(0,36)+'…':m.voce)+' <b>'+(m.m>0?'+':'−')+eur(Math.abs(m.m))+'</b>').join('<br>')+(vic.length>6?'<br>… altri '+(vic.length-6):'')+'</div>';
+  }
+  tip.innerHTML=h; tip.style.display='block';
+  const wrap=document.getElementById('chartWrap'), sc=wrap.clientWidth/W;
+  let left=px*sc+12; if(left+tip.offsetWidth>wrap.clientWidth) left=px*sc-tip.offsetWidth-12;
+  tip.style.left=Math.max(0,left)+'px'; tip.style.top='8px';
+}
+function zoomA(fattore, centroT){
+  CH.zoomed=true;
+  const c = centroT!==undefined ? centroT : (CH.t0+CH.t1)/2;
+  CH.t0 = c-(c-CH.t0)*fattore; CH.t1 = c+(CH.t1-c)*fattore;
+  clampView(); renderChart();
+}
+function vistaMesi(n){
+  if(n==='all'){ CH.zoomed=false; CH.t0=CH.full[0]; CH.t1=CH.full[1]; clampView(); renderChart(); return; }
+  CH.zoomed=true;
+  const c=Math.min(Math.max(tOf(CH.oggi),CH.full[0]),CH.full[1]);
+  const span=n*30.44*DAY;
+  CH.t0=c-span*0.25; CH.t1=CH.t0+span; clampView(); renderChart();
+}
+(function initChart(){
+  const svg=document.getElementById('chart');
+  const pxDa=e=>{ const r=svg.getBoundingClientRect(); return (e.clientX-r.left)/r.width*(CH.g?CH.g.W:r.width); };
+  const tDa=px=>CH.t0+(px-CH.g.padL)/(CH.g.W-CH.g.padL-CH.g.padR)*(CH.t1-CH.t0);
+  svg.addEventListener('wheel',e=>{ if(!CH.g) return; e.preventDefault(); zoomA(Math.min(1.6,Math.max(0.6,Math.exp(e.deltaY*(e.deltaMode===1?0.05:0.0015)))), tDa(pxDa(e))); },{passive:false});
+  svg.addEventListener('pointerdown',e=>{ if(!CH.g) return; CH.drag={x:pxDa(e),t0:CH.t0,t1:CH.t1}; svg.setPointerCapture(e.pointerId); svg.style.cursor='grabbing'; });
+  svg.addEventListener('pointermove',e=>{
+    if(!CH.g) return; const px=pxDa(e);
+    if(CH.drag){
+      const dt=(px-CH.drag.x)/(CH.g.W-CH.g.padL-CH.g.padR)*(CH.drag.t1-CH.drag.t0);
+      CH.zoomed=true; CH.t0=CH.drag.t0-dt; CH.t1=CH.drag.t1-dt; clampView(); CH.hover=px; renderChart(); return;
+    }
+    CH.hover=px; mostraHover(px);
+  });
+  const fine=e=>{ CH.drag=null; svg.style.cursor='crosshair'; };
+  svg.addEventListener('pointerup',fine); svg.addEventListener('pointercancel',fine);
+  svg.addEventListener('pointerleave',()=>{ if(CH.drag) return; CH.hover=null; const gh=document.getElementById('chHover'); if(gh) gh.innerHTML=''; document.getElementById('chartTip').style.display='none'; });
+  svg.addEventListener('dblclick',()=>vistaMesi('all'));
+  document.querySelectorAll('.chartbar button').forEach(b=>b.onclick=()=>{
+    const z=b.dataset.z; if(!CH.full) return;
+    if(z==='in') zoomA(0.7); else if(z==='out') zoomA(1.4); else vistaMesi(z==='all'?'all':+z);
+  });
+  let rt=null; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(CH.full) renderChart(); },120); });
+})();
+
+function refresh(){
+  for(const k of Object.keys(S.par)){
+    const el=document.getElementById(k); if(!el) continue;
+    S.par[k]= (k==='rogito'||k==='oggi'||k==='utente') ? el.value : +el.value;
+  }
+  const r=calcola();
+  const okMin=r.minV>=S.par.margine, okFin=r.fin>=S.par.margine, ok=okMin&&okFin;
+  document.getElementById('kVerd').innerHTML='<span class="badge '+(ok?'ok':'ko')+'">'+(ok?'SOSTENIBILE':'NON SOSTENIBILE')+'</span>';
+  document.getElementById('kBox').textContent=r.totBox;
+  document.getElementById('kBoxN').textContent=r.nVend+' venduti (acconti) · '+(r.totBox-r.nVend)+' da vendere';
+  document.querySelectorAll('#tabVend tbody tr').forEach((tr,i)=>{
+    const v=r.sc[i]; if(!v) return;
+    tr.querySelector('.cvend').textContent = v.venduti ? v.venduti : '—';
+    tr.querySelector('.cresto').textContent = v.eff ? '—' : v.n;
+  });
+  document.getElementById('kEff').textContent=eur(r.cassaEff);
+  document.getElementById('kEffN').textContent=r.nEff+' movimenti consolidati al '+dIT(S.par.oggi);
+  const km=document.getElementById('kMin'); km.textContent=eur(r.minV); km.className='v '+(okMin?'ok':'ko');
+  document.getElementById('kMinD').textContent=r.minD?('al '+dIT(r.minD)):'';
+  const kf=document.getElementById('kFin'); kf.textContent=eur(r.fin); kf.className='v '+(okFin?'ok':'ko');
+  const ae=document.getElementById('antEur');
+  if(ae && document.activeElement!==ae) ae.value=Math.round(S.par.prezzo*S.par.ant)/100;
+  drawChart(r.mov,S.par.margine,S.par.oggi);
+  const wb=document.getElementById('warnBox');
+  let w='';
+  if(!ok && S.base.length) w+='<div class="warn">⚠ La cassa scende sotto il margine di sicurezza: aumentare i box venduti (o l\'anticipo), oppure usare «Trova N minimo».</div>';
+  if(r.sc.resto>0) w+='<div class="warn">⚠ Gli acconti registrano '+r.nVend+' box venduti, '+r.sc.resto+' in più di quelli previsti nei trimestri non consolidati: aggiornare la previsione.</div>';
+  if(r.overdue>0) w+='<div class="warn">⚠ '+r.overdue+' moviment'+(r.overdue===1?'o previsto':'i previsti')+' con data ≤ oggi non ancora consolidat'+(r.overdue===1?'o':'i')+': verificare se avvenut'+(r.overdue===1?'o':'i')+' e spuntare «Eff.» o spostare la data.</div>';
+  wb.innerHTML=w;
+  const ti=document.querySelector('#tabIva tbody'); ti.innerHTML='';
+  for(const l of r.liq){
+    ti.insertAdjacentHTML('beforeend',`<tr><td>${l.per}</td><td>${dIT(l.scad)}</td><td class="num">${eur(l.deb)}</td><td class="num">${eur(l.cred)}</td><td class="num">${eur(l.rip)}</td><td class="num">${l.vers>0.005?eur(l.vers):'—'}</td><td class="num">${l.carry>0.005?eur(l.carry):'—'}</td></tr>`);
+  }
+  const tm=document.querySelector('#tabMov tbody'); tm.innerHTML='';
+  const movF=filtraMov(r.mov);
+  { const fmi=document.getElementById('fmInfo'); if(fmi){ let ein=0,eout=0; for(const m of movF){ if(m.m>0) ein+=m.m; else eout-=m.m; }
+    fmi.textContent=movF.length+' movimenti · entrate '+eur(ein)+' · uscite '+eur(eout); } }
+  contaTab(r);
+  for(const m of movF){
+    const st = m.evt ? '<span class="evt">▪ SAL presentato</span>'
+      : m.eff ? '<span class="eff">✓ effettivo</span>'
+      : (m.late ? '<span class="late">da riconciliare</span>' : '<span class="prev">previsto</span>');
+    const cls = m.evt ? ' class="evt"' : (m.late ? ' class="todo"' : '');
+    tm.insertAdjacentHTML('beforeend',`<tr${cls}><td>${dIT(m.d)}</td><td>${m.voce}</td><td>${st}</td><td class="num">${m.m>0?eur(m.m):''}</td><td class="num">${m.m<0?eur(-m.m):''}</td><td class="num ${m.cassa<S.par.margine?'neg':''}">${m.evt?'':eur(m.cassa)}</td></tr>`);
+  }
+  renderLog();
+  renderSaveInfo();
+}
+
+document.getElementById('btnMin').onclick=()=>{
+  const N=trovaMinimo();
+  if(N===null){ alert('Nessuna soluzione entro 80 box: rivedere parametri.'); return; }
+  log('«Trova N minimo» → '+N+' box');
+  buildTables();
+  refresh();
+};
+document.getElementById('btnAddQ').onclick=()=>{S.vend.push(['2027-06-15',0,0]); log('Aggiunto trimestre di vendita'); buildTables(); refresh();};
+document.getElementById('btnAddU').onclick=()=>{S.usc.push(['Nuova voce','2027-01-01',0,22,0,0,0,0]); log('Aggiunta nuova uscita'); buildTables(); refresh();};
+document.getElementById('btnSalAuto').onclick=classificaSAL;
+document.getElementById('btnAddB').onclick=()=>{S.base.push(['2027-01-01','Nuovo movimento','E',0,22,0,0,0,0]); log('Aggiunto movimento base'); buildTables(); refresh();};
+document.getElementById('btnClearLog').onclick=()=>{S.log=[]; renderLog();};
+document.getElementById('btnSaveCloud').onclick=salvaCloud;
+document.getElementById('btnReload').onclick=()=>caricaCloud(false);
+document.getElementById('btnSetup').onclick=attivaProtezione;
+document.getElementById('btnUpdToken').onclick=aggiornaToken;
+document.getElementById('newToken').addEventListener('keydown',e=>{ if(e.key==='Enter') aggiornaToken(); });
+document.getElementById('btnLogin').onclick=tentaLogin;
+document.getElementById('lockPw').addEventListener('keydown',e=>{ if(e.key==='Enter') tentaLogin(); });
+document.getElementById('btnExp').onclick=()=>{
+  segnaSalvataggio('Scenario esportato (JSON, in chiaro)');
+  const a=document.createElement('a');
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(S,null,1));
+  a.download='scenario_box_pratolungo.json'; a.click();
+  refresh();
+};
+document.getElementById('btnImp').onclick=()=>document.getElementById('fileImp').click();
+document.getElementById('fileImp').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{
+    const d=JSON.parse(rd.result);
+    const u=currentUser;
+    S=d; normalizza();
+    if(u) S.par.utente=u;
+    log('Scenario importato da file');
+    buildTables(); refresh();
+  }catch(err){ alert('File non valido'); } };
+  rd.readAsText(f);
+});
+for(const k of Object.keys(DEF.par)){
+  const el=document.getElementById(k); if(!el||el.disabled) continue;
+  let prev=el.value;
+  el.addEventListener('change',()=>{ log('Parametro '+(el.previousElementSibling?el.previousElementSibling.textContent:k)+': '+prev+' → '+el.value); prev=el.value; refresh(); });
+}
+
+for(const id of ['ggsal','ggsalE']) document.getElementById(id).addEventListener('change',()=>{
+  S.par[id]=+document.getElementById(id).value||0;
+  const tipo = id==='ggsal' ? 'SU' : 'SE';
+  const n=S.base.filter(r=>r[2]===tipo && !r[B.sal]).length;
+  if(n) log('Termine '+TIPI[tipo]+' portato a '+S.par[id]+' giorni: ricalcolate '+n+' scadenze non consolidate');
+  buildTables(); refresh();
+});
+
+document.getElementById('antEur').addEventListener('change',()=>{
+  const eurV=+document.getElementById('antEur').value||0;
+  const pct=S.par.prezzo>0 ? Math.round(eurV/S.par.prezzo*10000)/100 : 0;
+  const antEl=document.getElementById('ant');
+  const prevPct=antEl.value;
+  antEl.value=pct;
+  log('Anticipo per box: '+eurV.toLocaleString('it-IT')+' € → '+pct+'% (era '+prevPct+'%)');
+  refresh();
+});
+
+// ================== BETA: schede, filtri, ordinamento ==================
+const LS={get(k,d){ try{ const v=localStorage.getItem('bpBeta.'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
+          set(k,v){ try{ localStorage.setItem('bpBeta.'+k,JSON.stringify(v)); }catch(e){} }};
+const FB=Object.assign({q:'',tipo:'',stato:'',da:'',a:'',sort:'',dir:1},LS.get('fb',{}));
+const FM=Object.assign({q:'',stato:'',segno:'',da:'',a:'',sort:'',dir:1},LS.get('fm',{}));
+const FU=Object.assign({q:'',sort:'',dir:1},LS.get('fu',{}));
+const statoRiga=(eff,d)=> eff ? 'eff' : (d && d<=S.par.oggi ? 'late' : 'prev');
+function ordineBase(){
+  const q=FB.q.trim().toLowerCase();
+  let idx=S.base.map((r,i)=>i).filter(i=>{
+    const r=S.base[i], d=dataMov(r);
+    if(q && !String(r[1]||'').toLowerCase().includes(q)) return false;
+    if(FB.tipo){ if(FB.tipo==='SAL'){ if(!isSal(r[2])) return false; } else if(r[2]!==FB.tipo) return false; }
+    if(FB.stato && statoRiga(r[B.eff],d)!==FB.stato) return false;
+    if(FB.da && (d||'')<FB.da) return false;
+    if(FB.a && (d||'')>FB.a) return false;
+    return true;
+  });
+  if(FB.sort){
+    const key={data:i=>dataMov(S.base[i])||'', voce:i=>String(S.base[i][1]||'').trim().toLowerCase(), tipo:i=>S.base[i][2]||'',
+      totale:i=>totRiga(S.base[i],B)*(isEntrata(S.base[i][2])?1:-1)}[FB.sort];
+    idx.sort((a,b)=>{ const x=key(a),y=key(b); return (x<y?-1:x>y?1:a-b)*FB.dir; });
+  }
+  return idx;
+}
+function ordineUsc(){
+  const q=FU.q.trim().toLowerCase();
+  let idx=S.usc.map((r,i)=>i).filter(i=>!q||String(S.usc[i][0]||'').toLowerCase().includes(q));
+  if(FU.sort){
+    const key={voce:i=>String(S.usc[i][0]||'').toLowerCase(), data:i=>S.usc[i][1]||'', totale:i=>totRiga(S.usc[i],U)}[FU.sort];
+    idx.sort((a,b)=>{ const x=key(a),y=key(b); return (x<y?-1:x>y?1:a-b)*FU.dir; });
+  }
+  return idx;
+}
+function filtraMov(mov){
+  const q=FM.q.trim().toLowerCase();
+  let out=mov.filter(m=>{
+    if(q && !String(m.voce||'').toLowerCase().includes(q)) return false;
+    const st = m.evt ? 'evt' : m.eff ? 'eff' : (m.late ? 'late' : 'prev');
+    if(FM.stato && st!==FM.stato) return false;
+    if(FM.segno==='in' && !(m.m>0)) return false;
+    if(FM.segno==='out' && !(m.m<0)) return false;
+    if(FM.da && m.d<FM.da) return false;
+    if(FM.a && m.d>FM.a) return false;
+    return true;
+  });
+  if(FM.sort==='importo') out=out.slice().sort((a,b)=>(Math.abs(a.m)-Math.abs(b.m))*FM.dir);
+  else if(FM.sort==='voce') out=out.slice().sort((a,b)=>(a.voce<b.voce?-1:a.voce>b.voce?1:0)*FM.dir);
+  else if(FM.sort==='data' && FM.dir===-1) out=out.slice().reverse();
+  return out;
+}
+function legaFiltri(stato,chiave,map,dopo){
+  for(const [id,k] of Object.entries(map)){
+    const el=document.getElementById(id); if(!el) continue;
+    el.value=stato[k]||'';
+    el.addEventListener(el.type==='search'?'input':'change',()=>{ stato[k]=el.value; LS.set(chiave,stato); dopo(); });
+  }
+}
+legaFiltri(FB,'fb',{fbQ:'q',fbTipo:'tipo',fbStato:'stato',fbDa:'da',fbA:'a'},()=>{ buildTables(); refresh(); });
+legaFiltri(FM,'fm',{fmQ:'q',fmStato:'stato',fmSegno:'segno',fmDa:'da',fmA:'a'},()=>refresh());
+legaFiltri(FU,'fu',{fuQ:'q'},()=>{ buildTables(); refresh(); });
+document.getElementById('fbReset').onclick=()=>{ Object.assign(FB,{q:'',tipo:'',stato:'',da:'',a:'',sort:'',dir:1}); LS.set('fb',FB); ['fbQ','fbTipo','fbStato','fbDa','fbA'].forEach(id=>document.getElementById(id).value=''); segnaSort(); buildTables(); refresh(); };
+document.getElementById('fmReset').onclick=()=>{ Object.assign(FM,{q:'',stato:'',segno:'',da:'',a:'',sort:'',dir:1}); LS.set('fm',FM); ['fmQ','fmStato','fmSegno','fmDa','fmA'].forEach(id=>document.getElementById(id).value=''); segnaSort(); refresh(); };
+// intestazioni ordinabili: clic = crescente, secondo clic = decrescente, terzo = ordine originale
+const SORTMAP={tabBase:[FB,'fb',{0:'data',1:'voce',2:'tipo',8:'totale'}], tabMov:[FM,'fm',{0:'data',1:'voce',3:'importo',4:'importo'}], tabUsc:[FU,'fu',{0:'voce',1:'data',7:'totale'}]};
+function segnaSort(){
+  for(const [tid,[st,,map]] of Object.entries(SORTMAP)){
+    document.querySelectorAll('#'+tid+' thead th').forEach((th,i)=>{
+      if(!(i in map)) return;
+      th.classList.add('sortable');
+      if(st.sort===map[i]) th.dataset.dir=st.dir; else delete th.dataset.dir;
+    });
+  }
+}
+for(const [tid,[st,chiave,map]] of Object.entries(SORTMAP)){
+  document.querySelectorAll('#'+tid+' thead th').forEach((th,i)=>{
+    if(!(i in map)) return;
+    th.title='Clic per ordinare';
+    th.addEventListener('click',()=>{
+      const k=map[i];
+      if(st.sort!==k){ st.sort=k; st.dir=1; }
+      else if(st.dir===1){ st.dir=-1; }
+      else { st.sort=''; st.dir=1; }
+      LS.set(chiave,st); segnaSort(); buildTables(); refresh();
+    });
+  });
+}
+segnaSort();
+
+// schede
+const TABS=[['panoramica','Panoramica'],['movimenti','Movimenti'],['uscite','Uscite previste'],['vendite','Vendite box'],['cassa','Calendario cassa'],['iva','IVA'],['consigli','💡 Consigli'],['parametri','Parametri'],['log','Log'],['impostazioni','Salvataggio e accesso']];
+let tabAttiva=LS.get('tab','panoramica');
+function mostraTab(t){
+  tabAttiva=t; LS.set('tab',t);
+  document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('hid',el.dataset.tab!==t));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t==='panoramica' && CH.full) renderChart();
+}
+(function initTabs(){
+  const nav=document.getElementById('tabs');
+  // il riquadro avvisi va nella panoramica
+  for(const [k,l] of TABS){ const b=document.createElement('button'); b.type='button'; b.dataset.t=k; b.innerHTML=l+'<span class="cnt" style="display:none"></span>'; b.onclick=()=>mostraTab(k); nav.append(b); }
+  mostraTab(tabAttiva);
+})();
+function contaTab(r){
+  const daRic=S.base.filter(x=>!x[B.eff] && dataMov(x) && dataMov(x)<=S.par.oggi).length;
+  const set=(t,n)=>{ const c=document.querySelector('#tabs button[data-t="'+t+'"] .cnt'); if(c){ c.textContent=n; c.style.display=n?'inline-block':'none'; c.title=n+' da riconciliare'; } };
+  set('movimenti',daRic); set('cassa',r.overdue);
+}
+// un avviso che parla di righe da riconciliare porta alla scheda giusta
+document.getElementById('warnBox').addEventListener('click',e=>{ if(e.target.closest('.warn')) { const t=e.target.closest('.warn').textContent; if(/consolidat/.test(t)){ FB.stato='late'; document.getElementById('fbStato').value='late'; LS.set('fb',FB); buildTables(); refresh(); mostraTab('movimenti'); } } });
+
+// ================== BETA: consigli con Claude ==================
+const fmtE=v=>Math.round(v).toLocaleString('it-IT')+' €';
+function minimoBox(){
+  const varDates=S.vend.filter(v=>!v[2]).map(v=>v[0]).filter(Boolean).sort();
+  const fixed=S.vend.filter(v=>v[2] && v[1]>0);
+  const nV=S.base.filter(r=>isBox(r[2]) && r[0] && !vuotaRiga(r,B)).reduce((t,r)=>t+(+r[B.nbox]||0),0);
+  if(!varDates.length) return null;
+  for(let k=nV;k<=80;k++){
+    const c=varDates.map(()=>0); for(let j=0;j<k;j++) c[j%varDates.length]++;
+    const t=calcola(fixed.concat(varDates.map((d,i)=>[d,c[i],0])));
+    if(t.minV>=S.par.margine && t.fin>=S.par.margine) return {n:t.totBox,min:t.minV,minD:t.minD};
+  }
+  return null;
+}
+function riepilogoAI(){
+  const p=S.par, r=calcola();
+  const L=[];
+  L.push('DATA DI OGGI: '+dIT(p.oggi));
+  L.push('PARAMETRI: prezzo medio box (imponibile) '+fmtE(p.prezzo)+'; IVA vendita box '+p.ivabox+'%; anticipo alla prenotazione '+p.ant+'% (≈ '+fmtE(p.prezzo*p.ant/100)+' per box); data rogito/saldi '+dIT(p.rogito)+'; margine di sicurezza cassa '+fmtE(p.margine)+'; SAL: incasso a '+p.ggsalE+' gg dalla firma, pagamento impresa a '+p.ggsal+' gg; IVA liquidata trimestralmente per cassa.');
+  L.push('');
+  L.push('RISULTATI ATTUALI: verdetto '+((r.minV>=p.margine&&r.fin>=p.margine)?'SOSTENIBILE':'NON SOSTENIBILE')+'; cassa effettiva ad oggi '+fmtE(r.cassaEff)+'; cassa minima prevista '+fmtE(r.minV)+' al '+(r.minD?dIT(r.minD):'—')+'; cassa finale '+fmtE(r.fin)+'; box nello scenario '+r.totBox+' (venduti con acconto '+r.nVend+', da vendere '+(r.totBox-r.nVend)+'); movimenti passati non riconciliati: '+r.overdue+'.');
+  const mb=minimoBox();
+  if(mb) L.push('NUMERO MINIMO DI BOX (distribuiti sui trimestri previsti) per non scendere sotto il margine: '+mb.n+' (con quel numero la cassa minima è '+fmtE(mb.min)+' al '+dIT(mb.minD)+').');
+  // sensibilità
+  try{
+    const sl=calcola(S.vend.map(v=>v[2]?v:[addGiorni(v[0],91),v[1],v[2]]));
+    L.push('SENSIBILITÀ: se le vendite non consolidate slittano di 3 mesi → cassa minima '+fmtE(sl.minV)+' al '+dIT(sl.minD)+', finale '+fmtE(sl.fin)+'.');
+    const p0=p.prezzo;
+    for(const f of [0.95,1.05]){ p.prezzo=p0*f; const x=calcola(); L.push('  prezzo medio box '+fmtE(p.prezzo)+' ('+(f<1?'−':'+')+'5%) → cassa minima '+fmtE(x.minV)+', finale '+fmtE(x.fin)+'.'); }
+    p.prezzo=p0;
+  }catch(e){}
+  L.push('');
+  L.push('PREVISIONE VENDITE PER TRIMESTRE (data incasso anticipo · box previsti · di cui già venduti · da vendere · consolidato):');
+  for(const v of r.sc) L.push('  '+(v.d?dIT(v.d):'—')+' · '+v.orig+' · '+v.venduti+' · '+v.n+(v.eff?' · consolidato':''));
+  const acc=S.base.filter(x=>isBox(x[2]));
+  L.push('BOX VENDUTI (acconti incassati):'+(acc.length?'':' nessuno'));
+  for(const x of acc) L.push('  '+dIT(x[0])+' · '+String(x[1]).trim()+' · n. box '+x[B.nbox]+' · prezzo imponibile per box '+fmtE(x[B.prz])+' · acconto imponibile '+fmtE(x[B.imp])+' · IVA '+x[B.al]+'%'+(x[B.eff]?' · incassato':' · previsto'));
+  L.push('');
+  L.push('SAL (firma → incasso/pagamento, importo imponibile, IVA, stato):');
+  for(const x of S.base.filter(y=>isSal(y[2])).sort((a,b)=>dataMov(a)<dataMov(b)?-1:1))
+    L.push('  '+String(x[1]).trim()+' · firma '+dIT(x[0])+' → '+(x[2]==='SE'?'incasso':'pagamento')+' '+dIT(dataMov(x))+' · '+fmtE(x[B.imp])+' + IVA '+x[B.al]+'% · '+(x[B.eff]?'effettivo':(dataMov(x)<=p.oggi?'da riconciliare':'previsto')));
+  L.push('');
+  L.push('ALTRE USCITE PREVISTE:');
+  for(const u of S.usc) L.push('  '+dIT(u[1])+' · '+u[0]+' · totale banca '+fmtE(totRiga(u,U))+(u[U.eff]?' · effettiva':''));
+  L.push('ALTRI MOVIMENTI FUTURI RILEVANTI (≥ 5.000 €, non SAL):');
+  for(const x of S.base.filter(y=>!isSal(y[2]) && !isBox(y[2]) && !y[B.eff] && y[0]>p.oggi && Math.abs(totRiga(y,B))>=5000))
+    L.push('  '+dIT(x[0])+' · '+String(x[1]).trim()+' · '+(isEntrata(x[2])?'+':'−')+fmtE(totRiga(x,B)));
+  L.push('');
+  L.push('CASSA A FINE MESE (prevista):');
+  const fm=new Map(); for(const m of r.mov) fm.set(m.d.slice(0,7),m.cassa);
+  L.push('  '+[...fm].map(([k,v])=>k.slice(5)+'/'+k.slice(2,4)+' '+Math.round(v/1000)+'k').join(' · '));
+  L.push('LIQUIDAZIONI IVA PREVISTE: '+r.liq.filter(l=>l.vers>0.005).map(l=>l.per+' '+fmtE(l.vers)+' ('+dIT(l.scad)+')').join('; '));
+  return L.join('\n');
+}
+const AI_SYSTEM=`Sei un consulente di gestione economica di un'operazione immobiliare: costruzione e vendita di box auto interrati ("Autorimesse Pratolungo", Ponte di Legno), con appalto all'impresa pagato a SAL, incassi da SAL, acconti dei clienti alla prenotazione e saldo al rogito.
+Ricevi il piano di cassa estratto dall'applicativo. Dai spunti operativi concreti, basati SOLO su questi dati, in italiano, con linguaggio tecnico ma semplice e senza formule di cortesia.
+Rispondi con queste sezioni brevi (titoli con ###):
+### Situazione — 2-3 righe con i numeri chiave.
+### Vendite — quanti box vendere e entro quando (per trimestre), range di prezzo (minimo che regge la cassa, obiettivo), se accelerare o frenare e perché.
+### Cassa — date e importi dei punti critici, cosa li causa, come coprirli (anticipi, tempi dei SAL, rogiti, ecc.).
+### Prossimi 90 giorni — 3-5 azioni pratiche in elenco.
+### Da verificare — dati mancanti, incoerenti o ipotesi deboli che cambiano le conclusioni.
+Indica sempre le ipotesi. Non hai dati di mercato: per il prezzo ragiona sulla tenuta della cassa e sulle sensibilità fornite, e dillo. Massimo circa 450 parole. Chiudi con una riga che ricorda di verificare aspetti fiscali e contrattuali (es. IVA, fideiussioni sugli acconti) con commercialista e notaio.`;
+function mdHtml(t){
+  const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g,'$1<i>$2</i>').replace(/`(.+?)`/g,'<code>$1</code>');
+  let h='', lista=null;
+  const chiudi=()=>{ if(lista){ h+='</'+lista+'>'; lista=null; } };
+  for(const raw of String(t).split('\n')){
+    const l=raw.trimEnd();
+    let m;
+    if(/^\s*$/.test(l)){ chiudi(); continue; }
+    if((m=/^#{1,4}\s+(.*)/.exec(l))){ chiudi(); h+='<h3>'+inl(m[1])+'</h3>'; continue; }
+    if((m=/^\s*[-*•]\s+(.*)/.exec(l))){ if(lista!=='ul'){ chiudi(); h+='<ul>'; lista='ul'; } h+='<li>'+inl(m[1])+'</li>'; continue; }
+    if((m=/^\s*\d+[.)]\s+(.*)/.exec(l))){ if(lista!=='ol'){ chiudi(); h+='<ol>'; lista='ol'; } h+='<li>'+inl(m[1])+'</li>'; continue; }
+    chiudi(); h+='<p>'+inl(l)+'</p>';
+  }
+  chiudi(); return h;
+}
+function renderStorico(){
+  const box=document.getElementById('aiStorico'); if(!box) return;
+  const st=(S.consigli||[]);
+  if(!st.length){ box.innerHTML=''; return; }
+  box.innerHTML='<div class="small" style="margin-top:14px;font-weight:600">Consigli precedenti</div>'+st.map((c,i)=>
+    '<details class="aist"><summary>'+dTime(c.t)+' — '+(c.u||'')+(c.q?' — «'+c.q.replace(/</g,'&lt;').slice(0,70)+'»':'')+'</summary><div class="aiout">'+mdHtml(c.a)+'</div></details>').join('');
+}
+const chiaveAI=()=> (payloadExtra && payloadExtra.claudeKey) || '';
+function statoChiave(){
+  const i=document.getElementById('aiKeyInfo'); if(!i) return;
+  if(!masterKey){ i.textContent='Accedere con la password per gestire la chiave.'; return; }
+  i.textContent = chiaveAI() ? '✓ Chiave presente (…'+chiaveAI().slice(-4)+')' : 'Nessuna chiave salvata.';
+  i.style.color = chiaveAI() ? 'var(--ok)' : 'var(--mut)';
+  if(!chiaveAI()) document.getElementById('aiKeyCard').open=true;
+}
+async function chiamaClaude(key,body){
+  return fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','content-type':'application/json'},body:JSON.stringify(body)});
+}
+document.getElementById('btnAiKey').onclick=async()=>{
+  const el=document.getElementById('aiKey'), info=document.getElementById('aiKeyInfo');
+  const k=el.value.trim();
+  if(!masterKey){ alert('Prima accedere con la propria password.'); return; }
+  if(!k){ alert('Incollare la chiave API (sk-ant-…).'); return; }
+  info.textContent='Verifica della chiave…'; info.style.color='var(--mut)';
+  let r;
+  try{ r=await chiamaClaude(k,{model:document.getElementById('aiModel').value,max_tokens:5,messages:[{role:'user',content:'ok'}]}); }
+  catch(e){ info.textContent='✗ Rete non disponibile: riprovare.'; info.style.color='#b23231'; return; }
+  if(r.status===401){ info.textContent='✗ Chiave rifiutata (401): controllare di averla copiata per intero.'; info.style.color='#b23231'; return; }
+  if(!r.ok && r.status!==429 && r.status!==529){ let t=''; try{ t=(await r.json()).error.message; }catch(e){} info.textContent='✗ Risposta HTTP '+r.status+(t?': '+t:''); info.style.color='#b23231'; return; }
+  const prec=payloadExtra.claudeKey;
+  payloadExtra.claudeKey=k;
+  log('Chiave API Claude aggiornata');
+  const ok=await salvaCloud();
+  if(ok){ el.value=''; statoChiave(); }
+  else { if(prec) payloadExtra.claudeKey=prec; else delete payloadExtra.claudeKey; statoChiave(); }
+};
+document.getElementById('btnAiKeyDel').onclick=async()=>{
+  if(!chiaveAI()){ statoChiave(); return; }
+  if(!confirm('Rimuovere la chiave API dai dati cifrati? Il tasto consigli smetterà di funzionare finché non se ne inserisce un\'altra.')) return;
+  const prec=payloadExtra.claudeKey; delete payloadExtra.claudeKey; log('Chiave API Claude rimossa');
+  if(!(await salvaCloud())) payloadExtra.claudeKey=prec;
+  statoChiave();
+};
+document.getElementById('btnAiPrompt').onclick=()=>{
+  const b=document.getElementById('aiPromptBox'); document.getElementById('aiPromptTxt').textContent=riepilogoAI();
+  b.style.display='block'; b.open=true;
+};
+document.getElementById('btnAi').onclick=async()=>{
+  const out=document.getElementById('aiOut'), st=document.getElementById('aiStato'), btn=document.getElementById('btnAi');
+  if(!masterKey){ alert('Prima accedere con la propria password.'); return; }
+  const key=chiaveAI();
+  if(!key){ statoChiave(); document.getElementById('aiKeyCard').scrollIntoView({behavior:'smooth',block:'center'}); st.textContent='Inserire prima la chiave API qui sotto.'; return; }
+  const q=document.getElementById('aiQ').value.trim();
+  const model=document.getElementById('aiModel').value; LS.set('aiModel',model);
+  const dati=riepilogoAI();
+  btn.disabled=true; st.textContent='Claude sta analizzando i dati…'; st.style.color='var(--mut)';
+  try{
+    const r=await chiamaClaude(key,{model,max_tokens:2500,system:AI_SYSTEM,messages:[{role:'user',content:'Dati del piano di cassa:\n\n'+dati+(q?'\n\nDOMANDA SPECIFICA: '+q:'')+'\n\nDammi i tuoi spunti operativi.'}]});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){
+      const msg=(j.error&&j.error.message)||('HTTP '+r.status);
+      throw new Error(r.status===401?'chiave API non valida o revocata':r.status===429?'troppe richieste o credito esaurito, riprovare tra poco':r.status===529?'servizio momentaneamente sovraccarico, riprovare':msg);
+    }
+    const testo=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').trim();
+    out.innerHTML=mdHtml(testo); out.style.display='block';
+    S.consigli=[{t:new Date().toISOString(),u:S.par.utente,q,model,a:testo}].concat(S.consigli||[]).slice(0,10);
+    log('Consigli richiesti a Claude'+(q?' — «'+q.slice(0,60)+'»':''));
+    renderStorico(); renderLog();
+    st.textContent='✓ Risposta ricevuta ('+model+'). Per conservarla nello storico condiviso premere «Salva su cloud».'; st.style.color='var(--ok)';
+  }catch(e){ st.textContent='✗ Richiesta non riuscita: '+e.message; st.style.color='#b23231'; }
+  finally{ btn.disabled=false; }
+};
+{ const m=LS.get('aiModel',''); if(m) document.getElementById('aiModel').value=m; }
+// aggiorna stato chiave e storico dopo ogni caricamento dati
+const _sblocca=sbloccaPayload;
+sbloccaPayload=async function(){ await _sblocca(); statoChiave(); renderStorico(); };
+
+buildTables(); refresh(); renderStorico();
+caricaCloud(true);
+</script>
+</body>
+</html>
