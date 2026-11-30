@@ -38,10 +38,6 @@ select.tp{width:auto;min-width:96px;max-width:170px;padding:4px 2px 4px 4px;font
 .salrow{display:flex;align-items:center;gap:3px;margin-top:3px}
 .salpre{font-size:11px;color:var(--acc);font-weight:700}
 .boxrow input.n2{width:44px}
-button.mini{padding:2px 7px;font-size:11px;font-weight:600;background:#e8edf6;color:var(--acc);border-radius:5px}
-.salgem{font-size:11px;color:var(--mut);margin-left:2px}
-.salgem a{color:var(--acc)}
-.salgem.diff{color:#a8760a}
 .verbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#eaf1fb;border:1px solid #cfdcf0;border-radius:8px;padding:6px 12px;margin-bottom:12px;font-size:12px}
 .verbar a{color:var(--acc);font-weight:700;text-decoration:none}
 .chartbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
@@ -168,7 +164,7 @@ tr.todo td{background:#fff6d9}
   <div class="btns"><button class="sec" id="btnAddB">+ movimento</button>
     <button class="sec" id="btnSalAuto">Classifica le voci SAL</button>
     <span class="small">Mette il tipo giusto su tutte le righe con «SAL» nel nome, senza spostare incassi e pagamenti.</span></div>
-  <div class="note">Stesse regole della tabella sopra. Sulle <b>entrate</b> la ritenuta è quella che il cliente trattiene a te: riduce l'incasso e basta. Sulle <b>uscite</b> è quella che trattieni tu al professionista: riduce il bonifico oggi e torna come <b>F24 ritenute</b> il 16 del mese successivo (movimento generato in automatico, disattivabile nei Parametri).<br><b>SAL:</b> scegliendo nel <b>Tipo</b> «SAL uscita» o «SAL entrata», la <b>Data</b> diventa la data di firma/presentazione del SAL e il movimento di cassa si sposta da solo: <b>+45 giorni</b> per i SAL in uscita (pagamento all'impresa), <b>+15 giorni</b> per quelli in entrata (incasso) — termini modificabili nei Parametri. Sotto la data di firma compare la scadenza in azzurro: è calcolata, ma <b>si può scrivere sopra la data reale</b> se il SAL viene pagato o incassato prima o dopo (svuotando quel campo si torna al calcolo automatico). In calendario appare anche la riga azzurra «SAL presentato».<br><b>Firma Belotti = partenza del pagamento (dalla 6.1):</b> la data di firma scritta sulla riga «Incasso n SAL» vale anche per «Pagam. n SAL»: il pagamento a Trentini cade da solo a firma + 45 giorni. Basta scrivere (o correggere) la firma dell'incasso. Sul pagamento si può comunque scrivere a mano una firma diversa (resta in arancio, con il collegamento «↺ segui firma Belotti» per riagganciarla) oppure la data reale di pagamento nel campo azzurro. Le righe consolidate non si muovono.<br><b>Acconto box:</b> per gli acconti dei clienti scegliere il tipo «Acconto box» e scrivere sotto il numero di box e il prezzo imponibile per box; gli importi della riga sono quelli realmente incassati (IVA con l'aliquota del contratto). Per un secondo acconto dello stesso box si usa ancora «Acconto box» con n. box = 0. Cambiando tipo la scadenza non si muove: è la data di firma che viene ricalcolata all'indietro. Consolidando la riga la scadenza resta fissata a quella data anche se in seguito si cambia il termine.</div>
+  <div class="note">Stesse regole della tabella sopra. Sulle <b>entrate</b> la ritenuta è quella che il cliente trattiene a te: riduce l'incasso e basta. Sulle <b>uscite</b> è quella che trattieni tu al professionista: riduce il bonifico oggi e torna come <b>F24 ritenute</b> il 16 del mese successivo (movimento generato in automatico, disattivabile nei Parametri).<br><b>SAL:</b> scegliendo nel <b>Tipo</b> «SAL uscita» o «SAL entrata», la <b>Data</b> diventa la data di firma/presentazione del SAL e il movimento di cassa si sposta da solo: <b>+45 giorni</b> per i SAL in uscita (pagamento all'impresa), <b>+15 giorni</b> per quelli in entrata (incasso) — termini modificabili nei Parametri. Sotto la data di firma compare la scadenza in azzurro: è calcolata, ma <b>si può scrivere sopra la data reale</b> se il SAL viene pagato o incassato prima o dopo (svuotando quel campo si torna al calcolo automatico). In calendario appare anche la riga azzurra «SAL presentato».<br><b>Acconto box:</b> per gli acconti dei clienti scegliere il tipo «Acconto box» e scrivere sotto il numero di box e il prezzo imponibile per box; gli importi della riga sono quelli realmente incassati (IVA con l'aliquota del contratto). Per un secondo acconto dello stesso box si usa ancora «Acconto box» con n. box = 0. Cambiando tipo la scadenza non si muove: è la data di firma che viene ricalcolata all'indietro. Consolidando la riga la scadenza resta fissata a quella data anche se in seguito si cambia il termine.</div>
 </details>
 
 <details class="card"><summary>Liquidazioni IVA trimestrali (per cassa)</summary>
@@ -234,7 +230,6 @@ function oggiLocale(){ const d=new Date(); return d.getFullYear()+'-'+String(d.g
 //   tipo: 'E' entrata · 'U' uscita · 'SE' SAL in entrata · 'SU' SAL in uscita · 'AB' acconto box
 //   per gli acconti box: indice 10 = n. box venduti con quell'acconto (0 = acconto
 //   ulteriore di un box già contato), indice 11 = prezzo imponibile per box.
-//   indice 12 (solo SAL uscita): 1 = firma scritta a mano, non segue quella dell'incasso.
 //   per i SAL la data è quella di firma e il movimento cade a +ggsal giorni;
 //   l'indice 9 congela la scadenza quando la riga viene consolidata.
 // usc:  [descrizione, data, imponibile, aliquota%, effettivo, IVA €, ritenuta €, altre spese €]
@@ -243,7 +238,7 @@ function oggiLocale(){ const d=new Date(); return d.getFullYear()+'-'+String(d.g
 // salvataggi vecchi si aprono senza conversioni e i tre nuovi importi vengono
 // ricavati in normalizza() (IVA = imponibile × aliquota, ritenuta e altre = 0),
 // quindi i numeri dello scenario restano identici a prima.
-const B = {imp:3, al:4, eff:5, iva:6, rit:7, alt:8, sal:9, nbox:10, prz:11, fman:12};   // indici riga «base»
+const B = {imp:3, al:4, eff:5, iva:6, rit:7, alt:8, sal:9, nbox:10, prz:11};   // indici riga «base»
 const U = {imp:2, al:3, eff:4, iva:5, rit:6, alt:7};   // indici riga «usc»
 const DEF = {
  base: [], usc: [], vend: [],
@@ -290,32 +285,6 @@ function dataMov(r,par){
   if(!isSal(r[2])) return r[0];
   return r[B.sal] || addGiorni(r[0], ggSal(r[2],par));
 }
-// SAL coordinati: «Incasso 2 SAL» e «Pagam. 2 SAL» sono lo stesso SAL. La firma è
-// una sola: l'incasso cade a firma + ggsalE, il pagamento a firma + ggsal.
-function numSal(v){
-  const m=/(\d+)\s*[°ªº]?\s*sal\b|\bsal\s*n?[°.]?\s*(\d+)/i.exec(v||'');
-  return m ? +(m[1]||m[2]) : null;
-}
-function gemelloSal(row){
-  if(!isSal(row[2])) return null;
-  const n=numSal(row[1]); if(n===null) return null;
-  const t = row[2]==='SE' ? 'SU' : 'SE';
-  return S.base.find(r=>r!==row && r[2]===t && numSal(r[1])===n) || null;
-}
-// Aggancio automatico: il pagamento a Trentini parte dalla firma di Belotti, cioè
-// dalla data di firma della riga «Incasso n SAL». Si salta se il pagamento è già
-// consolidato o se la sua firma è stata scritta a mano (indice fman).
-function sincronizzaSal(){
-  let n=0;
-  for(const r of S.base){
-    if(r[2]!=='SU' || r[B.eff] || r[B.fman]) continue;
-    const g=gemelloSal(r);
-    if(!g || g[2]!=='SE' || !g[0] || r[0]===g[0]) continue;
-    r[0]=g[0]; n++;
-  }
-  return n;
-}
-
 function normalizza(){
   S.base.forEach(r=>{
     if(r.length<6) r[5]=0;
@@ -340,8 +309,6 @@ function normalizza(){
   if(S.par.ggsalE===undefined||S.par.ggsalE===null||S.par.ggsalE==='') S.par.ggsalE=15;
   if(!Array.isArray(S.log)) S.log=[];
   if(!S.meta) S.meta={saveT:null,saveU:null};
-  const ns=sincronizzaSal();
-  if(ns) log('Pagamenti SAL agganciati alla firma dell\'incasso (Belotti): '+ns+(ns===1?' riga aggiornata':' righe aggiornate'));
 }
 
 const eur = v => v.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
@@ -864,12 +831,7 @@ function buildTables(){
         ? 'Data reale di '+parola+', scritta a mano. Svuota il campo per tornare al calcolo automatico (firma + '+ggSal(row[2])+' giorni).'
         : 'Scadenza calcolata: firma + '+ggSal(row[2])+' giorni. Se il '+parola+' avviene prima o dopo, scrivi qui la data reale.';
     };
-    const gem=gemelloSal(row);
-    const agganciato = row[2]==='SU' && gem && gem[2]==='SE';
-    const iData=inp(row[0],'date',v=>{
-      row[0]=v;
-      if(agganciato) row[B.fman] = (v && v!==gem[0]) ? 1 : 0;   // firma scritta a mano sul pagamento
-    },'dt',lbl+(isSal(row[2])?' — data firma':' — data'),()=>{ aggiornaScad(); if(isSal(row[2])&&gem){ normalizza(); buildTables(); } });
+    const iData=inp(row[0],'date',v=>row[0]=v,'dt',lbl+' — data',aggiornaScad);
     const cellData=document.createElement('td'); cellData.append(iData);
     if(isSal(row[2])){
       iData.title='Data di firma / presentazione del SAL';
@@ -882,24 +844,6 @@ function buildTables(){
       pre.title=parola.charAt(0).toUpperCase()+parola.slice(1);
       wrap.append(pre,iScad); cellData.append(wrap);
       aggiornaScad();
-      if(gem && !(row[B.eff] && row[2]==='SU' && row[0]!==gem[0])){
-        const w2=document.createElement('div'); w2.className='salrow';
-        const s2=document.createElement('span'); s2.className='salgem';
-        if(row[2]==='SE'){
-          s2.textContent='firma Belotti → pagamento Trentini '+dIT(dataMov(gem));
-          s2.title='Il pagamento «'+gem[1]+'» parte da questa firma (+'+ggSal('SU')+' gg)'+(gem[B.fman]?' — ma ha una firma scritta a mano':'');
-          if(gem[B.fman]) s2.classList.add('diff');
-        } else if(row[B.fman] && !row[B.eff]){
-          s2.textContent='firma scritta a mano · '; s2.classList.add('diff');
-          const a=document.createElement('a'); a.href='#'; a.textContent='↺ segui firma Belotti ('+dIT(gem[0])+')';
-          a.onclick=e=>{ e.preventDefault(); row[B.fman]=0; row[0]=gem[0]; log(lbl+' — firma riagganciata a quella dell\'incasso ('+dIT(gem[0])+')'); buildTables(); refresh(); };
-          s2.append(a);
-        } else {
-          s2.textContent='🔗 firma da «'+String(gem[1]).trim()+'»'+(gem[0]?' ('+dIT(gem[0])+')':'');
-          s2.title='La data di firma segue da sola quella dell\'incasso; si può scrivere a mano una data diversa';
-        }
-        w2.append(s2); cellData.append(w2);
-      }
     }
     const cellTipo=td(sel);
     if(isBox(row[2])){
