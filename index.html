@@ -38,6 +38,19 @@ select.tp{width:auto;min-width:96px;max-width:170px;padding:4px 2px 4px 4px;font
 .salrow{display:flex;align-items:center;gap:3px;margin-top:3px}
 .salpre{font-size:11px;color:var(--acc);font-weight:700}
 .boxrow input.n2{width:44px}
+button.mini{padding:2px 7px;font-size:11px;font-weight:600;background:#e8edf6;color:var(--acc);border-radius:5px}
+.salgem{font-size:11px;color:var(--mut);margin-left:2px}
+.salgem a{color:var(--acc)}
+.salgem.diff{color:#a8760a}
+.verbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#eaf1fb;border:1px solid #cfdcf0;border-radius:8px;padding:6px 12px;margin-bottom:12px;font-size:12px}
+.verbar a{color:var(--acc);font-weight:700;text-decoration:none}
+.chartbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.chartbar button{padding:4px 10px;font-size:12px}
+#chartWrap{position:relative}
+#chart{width:100%;height:340px;cursor:crosshair;touch-action:none;display:block}
+#chartTip{position:absolute;pointer-events:none;background:#1a2233;color:#fff;font-size:11.5px;line-height:1.4;border-radius:6px;padding:6px 8px;max-width:320px;display:none;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#chartTip b{color:#fff}
+#chartTip .tv{font-size:13px;font-weight:700}
 input.dtsal{color:var(--acc)}
 input.dtsal.fissata{color:var(--ink);font-weight:600;border-color:#b9c6da}
 tr.lock .salpre{color:var(--mut)}
@@ -58,7 +71,6 @@ button:hover{filter:brightness(1.08)}
 .small{font-size:11px;color:var(--mut)}
 summary{cursor:pointer;font-weight:600;color:var(--acc);padding:6px 0;font-size:13.5px}
 .neg{color:#b23231;font-weight:600}
-#chart{width:100%;height:340px}
 .warn{background:#fff8e1;border:1px solid #f0e0a0;border-radius:8px;padding:8px 10px;font-size:12px;margin-top:10px}
 .del{background:none;border:0;color:#b23231;cursor:pointer;font-size:14px;padding:0 4px}
 tr.todo td{background:#fff6d9}
@@ -78,9 +90,11 @@ tr.todo td{background:#fff6d9}
     <input type="password" id="lockPw" placeholder="Password" style="margin:12px 0" autocomplete="current-password">
     <button id="btnLogin" style="width:100%">Entra</button>
     <div class="small" id="lockErr" style="color:#b23231;margin-top:8px"></div>
+    <div class="small" style="margin-top:10px"><a href="beta/" style="color:var(--acc)">Apri la versione successiva (beta) →</a></div>
   </div>
 </div>
 
+<div class="verbar"><span>Versione <b>stabile</b> in uso</span><a href="beta/">Passa alla versione successiva (beta) →</a></div>
 <h1>Simulatore economico — Box Pratolungo</h1>
 <div class="sub">Appalto principale + nuove uscite previste + vendite box (anticipo alla prenotazione, saldo al rogito). IVA trimestrale per cassa. La colonna <b>Eff.</b> consolida i movimenti realmente avvenuti e <b>blocca la riga</b>: per correggerla si toglie la spunta. I dati sono cifrati sul cloud e si sbloccano con la password personale.</div>
 <div class="saveinfo" id="saveInfo"></div>
@@ -96,8 +110,18 @@ tr.todo td{background:#fff6d9}
 
 <div class="card">
   <h2>Andamento cassa</h2>
-  <svg id="chart" preserveAspectRatio="none"></svg>
-  <div class="small">Linea blu: cassa progressiva. Verticale verde: oggi. Tratteggio rosso: margine di sicurezza.</div>
+  <div class="chartbar">
+    <button class="sec" data-z="all">Tutto</button>
+    <button class="sec" data-z="24">24 mesi</button>
+    <button class="sec" data-z="12">12 mesi</button>
+    <button class="sec" data-z="6">6 mesi</button>
+    <button class="sec" data-z="3">3 mesi</button>
+    <button class="sec" data-z="in">＋</button>
+    <button class="sec" data-z="out">－</button>
+    <span class="small" id="chartRange"></span>
+  </div>
+  <div id="chartWrap"><svg id="chart"></svg><div id="chartTip"></div></div>
+  <div class="small">Linea blu: cassa progressiva. Verticale verde: oggi. Tratteggio rosso: margine di sicurezza. <b>Rotellina</b> = zoom, <b>trascina</b> = spostati nel tempo, <b>doppio clic</b> = vista completa; passando il mouse la linea tratteggiata mostra la cassa del giorno e i movimenti.</div>
   <div id="warnBox"></div>
 </div>
 
@@ -144,7 +168,7 @@ tr.todo td{background:#fff6d9}
   <div class="btns"><button class="sec" id="btnAddB">+ movimento</button>
     <button class="sec" id="btnSalAuto">Classifica le voci SAL</button>
     <span class="small">Mette il tipo giusto su tutte le righe con «SAL» nel nome, senza spostare incassi e pagamenti.</span></div>
-  <div class="note">Stesse regole della tabella sopra. Sulle <b>entrate</b> la ritenuta è quella che il cliente trattiene a te: riduce l'incasso e basta. Sulle <b>uscite</b> è quella che trattieni tu al professionista: riduce il bonifico oggi e torna come <b>F24 ritenute</b> il 16 del mese successivo (movimento generato in automatico, disattivabile nei Parametri).<br><b>SAL:</b> scegliendo nel <b>Tipo</b> «SAL uscita» o «SAL entrata», la <b>Data</b> diventa la data di firma/presentazione del SAL e il movimento di cassa si sposta da solo: <b>+45 giorni</b> per i SAL in uscita (pagamento all'impresa), <b>+15 giorni</b> per quelli in entrata (incasso) — termini modificabili nei Parametri. Sotto la data di firma compare la scadenza in azzurro: è calcolata, ma <b>si può scrivere sopra la data reale</b> se il SAL viene pagato o incassato prima o dopo (svuotando quel campo si torna al calcolo automatico). In calendario appare anche la riga azzurra «SAL presentato».<br><b>Acconto box:</b> per gli acconti dei clienti scegliere il tipo «Acconto box» e scrivere sotto il numero di box e il prezzo imponibile per box; gli importi della riga sono quelli realmente incassati (IVA con l'aliquota del contratto). Per un secondo acconto dello stesso box si usa ancora «Acconto box» con n. box = 0. Cambiando tipo la scadenza non si muove: è la data di firma che viene ricalcolata all'indietro. Consolidando la riga la scadenza resta fissata a quella data anche se in seguito si cambia il termine.</div>
+  <div class="note">Stesse regole della tabella sopra. Sulle <b>entrate</b> la ritenuta è quella che il cliente trattiene a te: riduce l'incasso e basta. Sulle <b>uscite</b> è quella che trattieni tu al professionista: riduce il bonifico oggi e torna come <b>F24 ritenute</b> il 16 del mese successivo (movimento generato in automatico, disattivabile nei Parametri).<br><b>SAL:</b> scegliendo nel <b>Tipo</b> «SAL uscita» o «SAL entrata», la <b>Data</b> diventa la data di firma/presentazione del SAL e il movimento di cassa si sposta da solo: <b>+45 giorni</b> per i SAL in uscita (pagamento all'impresa), <b>+15 giorni</b> per quelli in entrata (incasso) — termini modificabili nei Parametri. Sotto la data di firma compare la scadenza in azzurro: è calcolata, ma <b>si può scrivere sopra la data reale</b> se il SAL viene pagato o incassato prima o dopo (svuotando quel campo si torna al calcolo automatico). In calendario appare anche la riga azzurra «SAL presentato».<br><b>Firma Belotti = partenza del pagamento (dalla 6.1):</b> la data di firma scritta sulla riga «Incasso n SAL» vale anche per «Pagam. n SAL»: il pagamento a Trentini cade da solo a firma + 45 giorni. Basta scrivere (o correggere) la firma dell'incasso. Sul pagamento si può comunque scrivere a mano una firma diversa (resta in arancio, con il collegamento «↺ segui firma Belotti» per riagganciarla) oppure la data reale di pagamento nel campo azzurro. Le righe consolidate non si muovono.<br><b>Acconto box:</b> per gli acconti dei clienti scegliere il tipo «Acconto box» e scrivere sotto il numero di box e il prezzo imponibile per box; gli importi della riga sono quelli realmente incassati (IVA con l'aliquota del contratto). Per un secondo acconto dello stesso box si usa ancora «Acconto box» con n. box = 0. Cambiando tipo la scadenza non si muove: è la data di firma che viene ricalcolata all'indietro. Consolidando la riga la scadenza resta fissata a quella data anche se in seguito si cambia il termine.</div>
 </details>
 
 <details class="card"><summary>Liquidazioni IVA trimestrali (per cassa)</summary>
@@ -203,13 +227,14 @@ tr.todo td{background:#fff6d9}
 'use strict';
 // ================== CONFIGURAZIONE CLOUD ==================
 const CONFIG={owner:'K4rl33',repo:'box-pratolungo',file:'dati.json',branch:'main'};
-const APP_VER = '6.0 privata del 12/10/2026';
+const APP_VER = '6.1 privata del 30/11/2026';
 function oggiLocale(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 // ==========================================================
 // base: [data, voce, tipo, imponibile, aliquota%, effettivo 0/1, IVA €, ritenuta €, altre spese €, scadenza SAL fissata]
 //   tipo: 'E' entrata · 'U' uscita · 'SE' SAL in entrata · 'SU' SAL in uscita · 'AB' acconto box
 //   per gli acconti box: indice 10 = n. box venduti con quell'acconto (0 = acconto
 //   ulteriore di un box già contato), indice 11 = prezzo imponibile per box.
+//   indice 12 (solo SAL uscita): 1 = firma scritta a mano, non segue quella dell'incasso.
 //   per i SAL la data è quella di firma e il movimento cade a +ggsal giorni;
 //   l'indice 9 congela la scadenza quando la riga viene consolidata.
 // usc:  [descrizione, data, imponibile, aliquota%, effettivo, IVA €, ritenuta €, altre spese €]
@@ -218,7 +243,7 @@ function oggiLocale(){ const d=new Date(); return d.getFullYear()+'-'+String(d.g
 // salvataggi vecchi si aprono senza conversioni e i tre nuovi importi vengono
 // ricavati in normalizza() (IVA = imponibile × aliquota, ritenuta e altre = 0),
 // quindi i numeri dello scenario restano identici a prima.
-const B = {imp:3, al:4, eff:5, iva:6, rit:7, alt:8, sal:9, nbox:10, prz:11};   // indici riga «base»
+const B = {imp:3, al:4, eff:5, iva:6, rit:7, alt:8, sal:9, nbox:10, prz:11, fman:12};   // indici riga «base»
 const U = {imp:2, al:3, eff:4, iva:5, rit:6, alt:7};   // indici riga «usc»
 const DEF = {
  base: [], usc: [], vend: [],
@@ -265,6 +290,32 @@ function dataMov(r,par){
   if(!isSal(r[2])) return r[0];
   return r[B.sal] || addGiorni(r[0], ggSal(r[2],par));
 }
+// SAL coordinati: «Incasso 2 SAL» e «Pagam. 2 SAL» sono lo stesso SAL. La firma è
+// una sola: l'incasso cade a firma + ggsalE, il pagamento a firma + ggsal.
+function numSal(v){
+  const m=/(\d+)\s*[°ªº]?\s*sal\b|\bsal\s*n?[°.]?\s*(\d+)/i.exec(v||'');
+  return m ? +(m[1]||m[2]) : null;
+}
+function gemelloSal(row){
+  if(!isSal(row[2])) return null;
+  const n=numSal(row[1]); if(n===null) return null;
+  const t = row[2]==='SE' ? 'SU' : 'SE';
+  return S.base.find(r=>r!==row && r[2]===t && numSal(r[1])===n) || null;
+}
+// Aggancio automatico: il pagamento a Trentini parte dalla firma di Belotti, cioè
+// dalla data di firma della riga «Incasso n SAL». Si salta se il pagamento è già
+// consolidato o se la sua firma è stata scritta a mano (indice fman).
+function sincronizzaSal(){
+  let n=0;
+  for(const r of S.base){
+    if(r[2]!=='SU' || r[B.eff] || r[B.fman]) continue;
+    const g=gemelloSal(r);
+    if(!g || g[2]!=='SE' || !g[0] || r[0]===g[0]) continue;
+    r[0]=g[0]; n++;
+  }
+  return n;
+}
+
 function normalizza(){
   S.base.forEach(r=>{
     if(r.length<6) r[5]=0;
@@ -289,6 +340,8 @@ function normalizza(){
   if(S.par.ggsalE===undefined||S.par.ggsalE===null||S.par.ggsalE==='') S.par.ggsalE=15;
   if(!Array.isArray(S.log)) S.log=[];
   if(!S.meta) S.meta={saveT:null,saveU:null};
+  const ns=sincronizzaSal();
+  if(ns) log('Pagamenti SAL agganciati alla firma dell\'incasso (Belotti): '+ns+(ns===1?' riga aggiornata':' righe aggiornate'));
 }
 
 const eur = v => v.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
@@ -341,6 +394,8 @@ async function aesDec(key,obj){
 
 // ---------------- cloud (GitHub, dati cifrati) ----------------
 let ghToken=null, remoteSha=null, masterKey=null, cloudDoc=null, currentUser=null;
+// campi in più del pacchetto cifrato (es. chiave API della beta): vanno conservati a ogni salvataggio
+let payloadExtra={};
 function setCloudStatus(msg,ok){ const el=document.getElementById('cloudStatus'); if(el){ el.textContent=msg; el.style.color=ok?'#1d7a3e':'#a8760a'; } }
 function apiURL(){ return 'https://api.github.com/repos/'+CONFIG.owner+'/'+CONFIG.repo+'/contents/'+CONFIG.file; }
 
@@ -380,6 +435,7 @@ async function caricaCloud(silente){
 async function sbloccaPayload(){
   const payload=JSON.parse(txd.decode(await aesDec(masterKey,cloudDoc.payload)));
   ghToken=payload.token||null;
+  payloadExtra=Object.assign({},payload); delete payloadExtra.token; delete payloadExtra.S;
   S=payload.S; normalizza();
   S.par.oggi=oggiLocale();
   if(currentUser) S.par.utente=currentUser;
@@ -414,7 +470,7 @@ async function salvaCloud(){
   if(!ghToken){ apriPannelloToken('Nessun token presente: incollane uno qui per poter salvare sul cloud.'); alert('Token GitHub non presente nei dati cifrati: inserirne uno nel riquadro «Token GitHub» in fondo alla pagina.'); return false; }
   segnaSalvataggio('Salvato su cloud');
   renderSaveInfo();
-  const payload=await aesEnc(masterKey,txe.encode(JSON.stringify({token:ghToken,S})));
+  const payload=await aesEnc(masterKey,txe.encode(JSON.stringify(Object.assign({},payloadExtra,{token:ghToken,S}))));
   const contenuto=JSON.stringify({v:1,users:cloudDoc.users,payload},null,1);
   const body={message:'Salvataggio '+(S.par.utente||'')+' — '+new Date().toISOString(),content:b64(txe.encode(contenuto)),branch:CONFIG.branch};
   try{
@@ -808,7 +864,12 @@ function buildTables(){
         ? 'Data reale di '+parola+', scritta a mano. Svuota il campo per tornare al calcolo automatico (firma + '+ggSal(row[2])+' giorni).'
         : 'Scadenza calcolata: firma + '+ggSal(row[2])+' giorni. Se il '+parola+' avviene prima o dopo, scrivi qui la data reale.';
     };
-    const iData=inp(row[0],'date',v=>row[0]=v,'dt',lbl+' — data',aggiornaScad);
+    const gem=gemelloSal(row);
+    const agganciato = row[2]==='SU' && gem && gem[2]==='SE';
+    const iData=inp(row[0],'date',v=>{
+      row[0]=v;
+      if(agganciato) row[B.fman] = (v && v!==gem[0]) ? 1 : 0;   // firma scritta a mano sul pagamento
+    },'dt',lbl+(isSal(row[2])?' — data firma':' — data'),()=>{ aggiornaScad(); if(isSal(row[2])&&gem){ normalizza(); buildTables(); } });
     const cellData=document.createElement('td'); cellData.append(iData);
     if(isSal(row[2])){
       iData.title='Data di firma / presentazione del SAL';
@@ -821,6 +882,24 @@ function buildTables(){
       pre.title=parola.charAt(0).toUpperCase()+parola.slice(1);
       wrap.append(pre,iScad); cellData.append(wrap);
       aggiornaScad();
+      if(gem && !(row[B.eff] && row[2]==='SU' && row[0]!==gem[0])){
+        const w2=document.createElement('div'); w2.className='salrow';
+        const s2=document.createElement('span'); s2.className='salgem';
+        if(row[2]==='SE'){
+          s2.textContent='firma Belotti → pagamento Trentini '+dIT(dataMov(gem));
+          s2.title='Il pagamento «'+gem[1]+'» parte da questa firma (+'+ggSal('SU')+' gg)'+(gem[B.fman]?' — ma ha una firma scritta a mano':'');
+          if(gem[B.fman]) s2.classList.add('diff');
+        } else if(row[B.fman] && !row[B.eff]){
+          s2.textContent='firma scritta a mano · '; s2.classList.add('diff');
+          const a=document.createElement('a'); a.href='#'; a.textContent='↺ segui firma Belotti ('+dIT(gem[0])+')';
+          a.onclick=e=>{ e.preventDefault(); row[B.fman]=0; row[0]=gem[0]; log(lbl+' — firma riagganciata a quella dell\'incasso ('+dIT(gem[0])+')'); buildTables(); refresh(); };
+          s2.append(a);
+        } else {
+          s2.textContent='🔗 firma da «'+String(gem[1]).trim()+'»'+(gem[0]?' ('+dIT(gem[0])+')':'');
+          s2.title='La data di firma segue da sola quella dell\'incasso; si può scrivere a mano una data diversa';
+        }
+        w2.append(s2); cellData.append(w2);
+      }
     }
     const cellTipo=td(sel);
     if(isBox(row[2])){
@@ -845,46 +924,140 @@ function buildTables(){
   for(const k of Object.keys(S.par)){ const el=document.getElementById(k); if(el) el.value=S.par[k]; }
 }
 
+// ---------------- grafico cassa interattivo ----------------
+const CH={mov:[],margine:0,oggi:'',t0:null,t1:null,full:null,drag:null,hover:null};
+const DAY=86400000;
+const tOf=d=>new Date(d+'T12:00:00').getTime();
+const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
 function drawChart(mov, margine, oggi){
-  const svg=document.getElementById('chart'); svg.innerHTML='';
-  if(!mov.length) return;
-  const W=1100,H=340,padL=80,padR=15,padT=12,padB=28;
+  CH.mov=mov; CH.margine=margine; CH.oggi=oggi;
+  if(!mov.length){ document.getElementById('chart').innerHTML=''; return; }
+  const a=tOf(mov[0].d), b=tOf(mov[mov.length-1].d);
+  CH.full=[a,b];
+  if(CH.t0===null||!CH.zoomed){ CH.t0=a; CH.t1=b; }
+  clampView(); renderChart();
+}
+function clampView(){
+  const [a,b]=CH.full; const pad=(b-a)*0.02||DAY;
+  let span=Math.max(CH.t1-CH.t0, 14*DAY);
+  span=Math.min(span,(b-a)+2*pad);
+  let t0=CH.t0; if(t0<a-pad) t0=a-pad; if(t0+span>b+pad) t0=b+pad-span;
+  CH.t0=t0; CH.t1=t0+span;
+}
+function cassaAl(t){ let v=null; for(const m of CH.mov){ if(tOf(m.d)<=t) v=m.cassa; else break; } return v===null?(CH.mov[0]?CH.mov[0].cassa:0):v; }
+function geomChart(){
+  const svg=document.getElementById('chart');
+  const W=Math.max(300,svg.clientWidth||1100), H=340, padL=64, padR=14, padT=12, padB=28;
+  return {svg,W,H,padL,padR,padT,padB};
+}
+function renderChart(){
+  const g0=geomChart(), {svg,W,H,padL,padR,padT,padB}=g0;
   svg.setAttribute('viewBox','0 0 '+W+' '+H);
-  const t0=new Date(mov[0].d).getTime(), t1=new Date(mov[mov.length-1].d).getTime();
-  let lo=Math.min(margine,...mov.map(m=>m.cassa)), hi=Math.max(margine,...mov.map(m=>m.cassa));
+  const mov=CH.mov; if(!mov.length){ svg.innerHTML=''; return; }
+  const t0=CH.t0, t1=CH.t1;
+  const vis=mov.filter(m=>{const t=tOf(m.d); return t>=t0&&t<=t1;}).map(m=>m.cassa);
+  vis.push(cassaAl(t0), cassaAl(t1));
+  let lo=Math.min(CH.margine,...vis), hi=Math.max(CH.margine,...vis);
   const span=(hi-lo)||1; lo-=span*.06; hi+=span*.06;
   const X=t=>padL+(t-t0)/(t1-t0||1)*(W-padL-padR);
   const Y=v=>padT+(hi-v)/(hi-lo)*(H-padT-padB);
-  let g='';
+  CH.X=X; CH.Y=Y; CH.g=g0;
+  let g='<defs><clipPath id="cp"><rect x="'+padL+'" y="0" width="'+(W-padL-padR)+'" height="'+H+'"/></clipPath></defs>';
   const step=Math.pow(10,Math.floor(Math.log10((hi-lo)/5)));
-  const nice=[1,2,2.5,5,10].map(m=>m*step).find(s=>(hi-lo)/s<=8)||step;
+  const nice=[1,2,2.5,5,10].map(m=>m*step).find(s=>(hi-lo)/s<=7)||step;
   for(let v=Math.ceil(lo/nice)*nice; v<=hi; v+=nice){
-    g+=`<line x1="${padL}" y1="${Y(v)}" x2="${W-padR}" y2="${Y(v)}" stroke="#eceff4"/>`+
-       `<text x="${padL-6}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="#6b7385">${Math.round(v/1000)}k</text>`;
+    g+='<line x1="'+padL+'" y1="'+Y(v)+'" x2="'+(W-padR)+'" y2="'+Y(v)+'" stroke="#eceff4"/>'+
+       '<text x="'+(padL-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="10" fill="#6b7385">'+(Math.abs(nice)<1000?(Math.round(v)||0).toLocaleString('it-IT'):(Math.round(v/1000)||0).toLocaleString('it-IT')+'k')+'</text>';
   }
-  for(let y=2026;y<=2029;y++) for(const m of [0,3,6,9]){
-    const t=new Date(y,m,1).getTime(); if(t<t0||t>t1) continue;
-    g+=`<line x1="${X(t)}" y1="${padT}" x2="${X(t)}" y2="${H-padB}" stroke="#f2f4f8"/>`+
-       `<text x="${X(t)}" y="${H-10}" text-anchor="middle" font-size="10" fill="#6b7385">${(m/3+1)}T${String(y).slice(2)}</text>`;
+  // tacche: mesi se la vista è corta, trimestri se lunga
+  const giorni=(t1-t0)/DAY, perMese=giorni<=500;
+  const passo = giorni<=120?1 : giorni<=500?(giorni<=250?1:2) : 3;
+  const d0=new Date(t0); let y=d0.getFullYear(), m=d0.getMonth();
+  if(!perMese) m=Math.floor(m/3)*3;
+  for(let k=0;k<80;k++){
+    const t=new Date(y,m,1,12).getTime();
+    if(t>t1) break;
+    if(t>=t0 && (perMese? (m%passo===0) : true)){
+      const lab = perMese ? MESI[m]+' '+String(y).slice(2) : (m/3+1)+'T'+String(y).slice(2);
+      g+='<line x1="'+X(t)+'" y1="'+padT+'" x2="'+X(t)+'" y2="'+(H-padB)+'" stroke="#f2f4f8"/>'+
+         '<text x="'+X(t)+'" y="'+(H-10)+'" text-anchor="middle" font-size="10" fill="#6b7385">'+lab+'</text>';
+    }
+    m+=perMese?1:3; if(m>11){ m-=12; y++; }
   }
-  g+=`<rect x="${padL}" y="${Y(margine)}" width="${W-padL-padR}" height="${Math.max(0,H-padB-Y(margine))}" fill="#c0392b" opacity="0.06"/>`;
-  g+=`<line x1="${padL}" y1="${Y(margine)}" x2="${W-padR}" y2="${Y(margine)}" stroke="#b23231" stroke-dasharray="5 4" stroke-width="1"/>`;
-  if(lo<0&&hi>0&&margine!==0) g+=`<line x1="${padL}" y1="${Y(0)}" x2="${W-padR}" y2="${Y(0)}" stroke="#9aa1af" stroke-width="1"/>`;
-  const to=new Date(oggi).getTime();
-  if(to>=t0&&to<=t1){
-    g+=`<line x1="${X(to)}" y1="${padT}" x2="${X(to)}" y2="${H-padB}" stroke="#1d7a3e" stroke-width="1.5" stroke-dasharray="2 3"/>`+
-       `<text x="${X(to)+4}" y="${padT+12}" font-size="10" fill="#1d7a3e">oggi</text>`;
-  }
-  let path='M'+X(new Date(mov[0].d).getTime())+' '+Y(mov[0].cassa);
-  let prev=mov[0].cassa;
-  for(let i=1;i<mov.length;i++){
-    const x=X(new Date(mov[i].d).getTime());
-    path+=' L'+x+' '+Y(prev)+' L'+x+' '+Y(mov[i].cassa);
-    prev=mov[i].cassa;
-  }
-  g+=`<path d="${path}" fill="none" stroke="#1f5fbf" stroke-width="2"/>`;
+  g+='<g clip-path="url(#cp)">';
+  g+='<rect x="'+padL+'" y="'+Y(CH.margine)+'" width="'+(W-padL-padR)+'" height="'+Math.max(0,H-padB-Y(CH.margine))+'" fill="#c0392b" opacity="0.06"/>';
+  g+='<line x1="'+padL+'" y1="'+Y(CH.margine)+'" x2="'+(W-padR)+'" y2="'+Y(CH.margine)+'" stroke="#b23231" stroke-dasharray="5 4" stroke-width="1"/>';
+  if(lo<0&&hi>0&&CH.margine!==0) g+='<line x1="'+padL+'" y1="'+Y(0)+'" x2="'+(W-padR)+'" y2="'+Y(0)+'" stroke="#9aa1af" stroke-width="1"/>';
+  const to=tOf(CH.oggi);
+  if(to>=t0&&to<=t1) g+='<line x1="'+X(to)+'" y1="'+padT+'" x2="'+X(to)+'" y2="'+(H-padB)+'" stroke="#1d7a3e" stroke-width="1.5" stroke-dasharray="2 3"/><text x="'+(X(to)+4)+'" y="'+(padT+12)+'" font-size="10" fill="#1d7a3e">oggi</text>';
+  let path='M'+X(tOf(mov[0].d))+' '+Y(mov[0].cassa), prev=mov[0].cassa;
+  for(let i=1;i<mov.length;i++){ const x=X(tOf(mov[i].d)); path+=' L'+x+' '+Y(prev)+' L'+x+' '+Y(mov[i].cassa); prev=mov[i].cassa; }
+  path+=' L'+X(Math.max(t1,tOf(mov[mov.length-1].d)))+' '+Y(prev);
+  g+='<path d="'+path+'" fill="none" stroke="#1f5fbf" stroke-width="2"/>';
+  g+='<g id="chHover"></g></g>';
   svg.innerHTML=g;
+  const rg=document.getElementById('chartRange');
+  if(rg){ const f=t=>dIT(new Date(t).toISOString().slice(0,10)); rg.textContent=f(t0)+' – '+f(t1); }
+  if(CH.hover!==null) mostraHover(CH.hover);
 }
+function mostraHover(px){
+  const {padL,padR,padT,padB,W,H}=CH.g; const gh=document.getElementById('chHover'), tip=document.getElementById('chartTip');
+  if(!gh) return;
+  if(px<padL||px>W-padR){ gh.innerHTML=''; tip.style.display='none'; return; }
+  const t=CH.t0+(px-padL)/(W-padL-padR)*(CH.t1-CH.t0);
+  const ds=new Date(t).toISOString().slice(0,10);
+  const v=cassaAl(t);
+  gh.innerHTML='<line x1="'+px+'" y1="'+padT+'" x2="'+px+'" y2="'+(H-padB)+'" stroke="#1a2233" stroke-width="1" stroke-dasharray="4 3" opacity=".7"/>'+
+    '<circle cx="'+px+'" cy="'+CH.Y(v)+'" r="4" fill="#1f5fbf" stroke="#fff" stroke-width="1.5"/>';
+  // movimenti vicini (stesso giorno o entro ±mezza larghezza di 6 px)
+  const tolT=Math.max(DAY/2, 6/(W-padL-padR)*(CH.t1-CH.t0));
+  const vic=CH.mov.filter(m=>!m.evt && m.m!==0 && Math.abs(tOf(m.d)-t)<=tolT && m.voce!=='Capitale iniziale');
+  let h='<div>'+dIT(ds)+'</div><div class="tv">'+eur(v)+'</div>';
+  if(vic.length){
+    h+='<div style="margin-top:4px;border-top:1px solid #3a4459;padding-top:4px">'+vic.slice(0,6).map(m=>dIT(m.d).slice(0,5)+' · '+(m.voce.length>38?m.voce.slice(0,36)+'…':m.voce)+' <b>'+(m.m>0?'+':'−')+eur(Math.abs(m.m))+'</b>').join('<br>')+(vic.length>6?'<br>… altri '+(vic.length-6):'')+'</div>';
+  }
+  tip.innerHTML=h; tip.style.display='block';
+  const wrap=document.getElementById('chartWrap'), sc=wrap.clientWidth/W;
+  let left=px*sc+12; if(left+tip.offsetWidth>wrap.clientWidth) left=px*sc-tip.offsetWidth-12;
+  tip.style.left=Math.max(0,left)+'px'; tip.style.top='8px';
+}
+function zoomA(fattore, centroT){
+  CH.zoomed=true;
+  const c = centroT!==undefined ? centroT : (CH.t0+CH.t1)/2;
+  CH.t0 = c-(c-CH.t0)*fattore; CH.t1 = c+(CH.t1-c)*fattore;
+  clampView(); renderChart();
+}
+function vistaMesi(n){
+  if(n==='all'){ CH.zoomed=false; CH.t0=CH.full[0]; CH.t1=CH.full[1]; clampView(); renderChart(); return; }
+  CH.zoomed=true;
+  const c=Math.min(Math.max(tOf(CH.oggi),CH.full[0]),CH.full[1]);
+  const span=n*30.44*DAY;
+  CH.t0=c-span*0.25; CH.t1=CH.t0+span; clampView(); renderChart();
+}
+(function initChart(){
+  const svg=document.getElementById('chart');
+  const pxDa=e=>{ const r=svg.getBoundingClientRect(); return (e.clientX-r.left)/r.width*(CH.g?CH.g.W:r.width); };
+  const tDa=px=>CH.t0+(px-CH.g.padL)/(CH.g.W-CH.g.padL-CH.g.padR)*(CH.t1-CH.t0);
+  svg.addEventListener('wheel',e=>{ if(!CH.g) return; e.preventDefault(); zoomA(Math.min(1.6,Math.max(0.6,Math.exp(e.deltaY*(e.deltaMode===1?0.05:0.0015)))), tDa(pxDa(e))); },{passive:false});
+  svg.addEventListener('pointerdown',e=>{ if(!CH.g) return; CH.drag={x:pxDa(e),t0:CH.t0,t1:CH.t1}; svg.setPointerCapture(e.pointerId); svg.style.cursor='grabbing'; });
+  svg.addEventListener('pointermove',e=>{
+    if(!CH.g) return; const px=pxDa(e);
+    if(CH.drag){
+      const dt=(px-CH.drag.x)/(CH.g.W-CH.g.padL-CH.g.padR)*(CH.drag.t1-CH.drag.t0);
+      CH.zoomed=true; CH.t0=CH.drag.t0-dt; CH.t1=CH.drag.t1-dt; clampView(); CH.hover=px; renderChart(); return;
+    }
+    CH.hover=px; mostraHover(px);
+  });
+  const fine=e=>{ CH.drag=null; svg.style.cursor='crosshair'; };
+  svg.addEventListener('pointerup',fine); svg.addEventListener('pointercancel',fine);
+  svg.addEventListener('pointerleave',()=>{ if(CH.drag) return; CH.hover=null; const gh=document.getElementById('chHover'); if(gh) gh.innerHTML=''; document.getElementById('chartTip').style.display='none'; });
+  svg.addEventListener('dblclick',()=>vistaMesi('all'));
+  document.querySelectorAll('.chartbar button').forEach(b=>b.onclick=()=>{
+    const z=b.dataset.z; if(!CH.full) return;
+    if(z==='in') zoomA(0.7); else if(z==='out') zoomA(1.4); else vistaMesi(z==='all'?'all':+z);
+  });
+  let rt=null; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(CH.full) renderChart(); },120); });
+})();
 
 function refresh(){
   for(const k of Object.keys(S.par)){
