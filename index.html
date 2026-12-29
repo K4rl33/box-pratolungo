@@ -121,6 +121,7 @@ h3{font-size:16px;margin:18px 0 2px} #sOggi p{margin:0 0 8px;max-width:80ch}
 .driga{display:grid;grid-template-columns:105px minmax(0,1fr) 130px 190px;gap:2px 14px;padding:9px 0;border-top:1px solid var(--bd);align-items:start}
 .driga .dimp{text-align:right;font-weight:700;font-variant-numeric:tabular-nums} .driga label{color:var(--ink);display:flex;gap:7px;align-items:center;margin:0}
 .grado{font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:5px;background:#eef0f4;color:var(--mut);margin-left:4px;white-space:nowrap} .grado.certa{background:#e2f3e8;color:#176434} .grado.probabile{background:#fdf0d2;color:#7a4f00}
+#tokenCard[hidden]{display:none}
 #nLista{margin:4px 0 8px;padding-left:20px;max-width:85ch} #nLista li{margin-bottom:6px} #nNuova{max-width:560px}
 .driga.reg b,.driga.reg .dimp{text-decoration:line-through;color:var(--mut)}
 #dChiedi{margin:4px 0 0;padding-left:20px;max-width:80ch} #dChiedi li{margin-bottom:4px}
@@ -246,7 +247,7 @@ h3{font-size:16px;margin:18px 0 2px} #sOggi p{margin:0 0 8px;max-width:80ch}
     <div><label>Data rogito (saldi)</label><input type="date" id="rogito" value="2028-01-15"></div>
     <div><label>Margine sicurezza cassa (€)</label><input type="number" id="margine" value="0" step="5000"></div>
     <div><label>Interesse trim. IVA (%)</label><input type="number" id="intiva" value="1" step="0.1"></div>
-    <div><label>Regime IVA</label><select id="regime"><option value="0">Ordinaria — da confermare</option><option value="1">Ordinaria — confermata</option><option value="2">Per cassa — confermata</option></select></div>
+    <div><label>Regime IVA</label><select id="regime"><option value="1">Ordinaria trimestrale</option><option value="2">Per cassa</option></select></div>
     <div><label>Credito IVA prima di luglio 2026 (€)</label><input type="number" id="ivacred" value="0" step="100"></div>
     <div><label>SAL uscita: pagamento (gg dalla firma)</label><input type="number" id="ggsal" value="45" step="1"></div>
     <div><label>SAL entrata: incasso (gg dalla firma)</label><input type="number" id="ggsalE" value="15" step="1"></div>
@@ -273,7 +274,8 @@ h3{font-size:16px;margin:18px 0 2px} #sOggi p{margin:0 0 8px;max-width:80ch}
   <div class="btns"><button class="sec" id="btnClearLog">Svuota log</button></div>
 </details>
 
-<details class="card" id="tokenCard">
+<!-- nascosto: compare da solo quando il token manca, non è valido o sta per scadere -->
+<details class="card" id="tokenCard" hidden>
   <summary>Token GitHub — aggiornalo se il salvataggio dà «HTTP 401»</summary>
   <div class="small" style="margin-top:6px">Il token GitHub è custodito dentro i dati cifrati e serve solo per scrivere sul cloud. Quando scade (o viene revocato) il salvataggio fallisce con <b>HTTP 401</b>: qui se ne inserisce uno nuovo senza toccare password e dati.</div>
   <div class="small" style="margin-top:8px">Come generarne uno nuovo: <b>github.com/settings/personal-access-tokens/new</b> → <i>Only select repositories</i> → <b>box-pratolungo</b> → <i>Repository permissions</i> → <b>Contents: Read and write</b> → scadenza lunga (max 366 giorni, oppure «No expiration») → <i>Generate token</i> e copiare la stringa che inizia con <code>github_pat_</code>.</div>
@@ -303,7 +305,7 @@ h3{font-size:16px;margin:18px 0 2px} #sOggi p{margin:0 0 8px;max-width:80ch}
 'use strict';
 // ================== CONFIGURAZIONE CLOUD ==================
 const CONFIG={owner:'K4rl33',repo:'box-pratolungo',file:'dati.json',branch:'main'};
-const APP_VER = '6.5 del 29/12/2026';
+const APP_VER = '6.6 del 29/12/2026';
 function oggiLocale(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 // ==========================================================
 // base: [data, voce, tipo, imponibile, aliquota%, effettivo 0/1, IVA €, ritenuta €, altre spese €, scadenza SAL fissata]
@@ -322,7 +324,7 @@ const B = {imp:3, al:4, eff:5, iva:6, rit:7, alt:8, sal:9, nbox:10, prz:11};   /
 const U = {imp:2, al:3, eff:4, iva:5, rit:6, alt:7};   // indici riga «usc»
 const DEF = {
  base: [], usc: [], vend: [],
- par: {cap0:0, oggi:'2026-07-09', prezzo:65000, ivabox:22, ant:20, rogito:'2028-01-15', margine:0, intiva:1, ivaauto:0, f24rit:1, ded:1, regime:0, ivacred:0, ggsal:45, ggsalE:15, utente:'—'},
+ par: {cap0:0, oggi:'2026-07-09', prezzo:65000, ivabox:22, ant:20, rogito:'2028-01-15', margine:0, intiva:1, ivaauto:0, f24rit:1, ded:1, regime:1, ivacred:0, ggsal:45, ggsalE:15, utente:'—'},
  regolati: {},   // {'Versamento IVA 3T 2026':1}: voce automatica che non muove più la cassa
  note: [],       // fatti accertati: [{t:testo, f:fonte}], stanno nei dati cifrati e non nel codice
  log: [],
@@ -388,9 +390,10 @@ function normalizza(){
   if(!S.par.utente) S.par.utente='—';
   if(S.par.ivaauto===undefined||S.par.ivaauto===null) S.par.ivaauto=0;   // scenari vecchi: IVA solo a mano
   if(S.par.f24rit===undefined||S.par.f24rit===null) S.par.f24rit=1;
-  // 6.4: ded = le deduzioni entrano nel saldo; regime 0 = ordinaria presunta, 1 = ordinaria confermata, 2 = per cassa confermata
+  // 6.4: ded = le deduzioni entrano nel saldo; regime 1 = ordinaria trimestrale, 2 = per cassa.
+  // 6.6: l'ordinaria è confermata, quindi il vecchio valore 0 (da confermare) diventa 1
   if(S.par.ded===undefined||S.par.ded===null) S.par.ded=1;
-  if(S.par.regime===undefined||S.par.regime===null) S.par.regime=0;
+  if(+S.par.regime!==2) S.par.regime=1;
   if(S.par.ivacred===undefined||S.par.ivacred===null) S.par.ivacred=0;
   if(!S.par.ggsal) S.par.ggsal=45;
   if(S.par.ggsalE===undefined||S.par.ggsalE===null||S.par.ggsalE==='') S.par.ggsalE=15;
@@ -561,7 +564,7 @@ async function salvaCloud(){
 // ---------------- token GitHub: scadenza e sostituzione ----------------
 function apriPannelloToken(msg,scrolla){
   const c=document.getElementById('tokenCard'); if(!c) return;
-  c.open=true;
+  c.hidden=false; c.open=true;
   const info=document.getElementById('tokenInfo');
   if(msg && info){ info.textContent=msg; info.style.color='#b23231'; }
   if(scrolla!==false) c.scrollIntoView({behavior:'smooth',block:'center'});
@@ -621,6 +624,7 @@ async function aggiornaToken(){
   if(ok){
     el.value='';
     info.textContent='✓ Nuovo token verificato e salvato (cifrato) sul cloud.';
+    document.getElementById('tokenCard').hidden=true; setCloudStatus('✓ Nuovo token GitHub salvato sul cloud',true);
     info.style.color='var(--ok)';
     verificaToken();
   } else {
@@ -786,12 +790,10 @@ function calcola(vend){
   const cassaIva = +p.regime===2;
   const liq = liquida(inc,out,cassaIva);
   const {ded, ignoti} = deduci(liq,out,p);
-  // riserva: IVA non ancora pagata fino alla prossima scadenza. Finché il regime non
-  // è confermato si tiene il caso peggiore fra ordinaria e per cassa.
+  // riserva: IVA non ancora pagata fino alla prossima scadenza
   const prossima = [...new Set(liq.map(l=>l.scad))].sort().find(d=>d>p.oggi) || p.oggi;
   const scoperta = dd => dd.filter(x=>x.tipo==='iva'&&x.aperta&&x.d<=prossima).reduce((t,x)=>t+x.importo,0);
-  const ris={qui:scoperta(ded), altra:0, scad:prossima};
-  if(+p.regime===0) ris.altra = scoperta(deduci(liquida(inc,out,true),out,p).ded);
+  const ris={qui:scoperta(ded), scad:prossima};
   const mov=[{d:'2026-07-07',voce:'Capitale iniziale',m:p.cap0,eff:1}];
   const cassaDi = m => m.imp+m.iva+(m.alt||0)-(m.rit||0);   // quello che passa in banca
   for(const m of inc) mov.push({d:m.d,voce:m.voce,m:cassaDi(m),eff:m.eff});
@@ -1207,14 +1209,12 @@ function cambiaRegolato(voce,si){
 }
 function renderOggi(r){
   const p=S.par, el=id=>document.getElementById(id), reg=+p.regime;
-  const scad=-r.scaduti.reduce((t,m)=>t+m.m,0), ris=Math.max(r.ris.qui,r.ris.altra), dopo=r.cassaEff-scad;
+  const scad=-r.scaduti.reduce((t,m)=>t+m.m,0), ris=r.ris.qui, dopo=r.cassaEff-scad;
   el('oCassa').textContent=eur(r.cassaEff);
   el('oScad').textContent=eur(scad);
   el('oScadN').textContent=r.scaduti.length ? r.scaduti.slice(0,3).map(m=>m.voce+' ('+dIT(m.d)+')').join(', ')+(r.scaduti.length>3?' e altri '+(r.scaduti.length-3):'')+'. Se è già pagato, spunta «Eff.».' : 'Nessuna uscita prevista è rimasta indietro.';
   el('oRis').textContent=eur(ris);
-  el('oRisN').textContent = reg===0 && r.ris.altra>r.ris.qui
-    ? 'Per prudenza, finché il regime non è confermato. Se è ordinaria bastano '+eur(r.ris.qui)+' entro il '+dIT(r.ris.scad)+'.'
-    : ris>0.005 ? 'Deduzione: IVA stimata entro il '+dIT(r.ris.scad)+'.' : 'Nessuna IVA stimata fino al '+dIT(r.ris.scad)+'.';
+  el('oRisN').textContent = ris>0.005 ? 'Deduzione: IVA stimata entro il '+dIT(r.ris.scad)+'.' : 'Nessuna IVA stimata fino al '+dIT(r.ris.scad)+'.';
   el('oEsito').innerHTML='Pagato lo scaduto '+(dopo<0?'mancano':'restano')+' <b>'+eur(Math.abs(dopo))+'</b>. '
     +(ris>0.005 ? (dopo-ris>=0 ? 'Tenendo da parte anche l’IVA, ne restano liberi <b>'+eur(dopo-ris)+'</b>.' : 'Non bastano a coprire anche l’IVA da tenere da parte: mancano <b>'+eur(ris-dopo)+'</b>, da ricostituire con i prossimi incassi.') : '');
   document.querySelectorAll('#fDed button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===+p.ded));
@@ -1228,7 +1228,6 @@ function renderOggi(r){
   el('dPagT').textContent='Già coperte, non contate di nuovo ('+pag.length+')';
   el('dPag').innerHTML=pag.map(x=>riga(x,'<span></span>')).join('')||'<p class="small">Nessuna.</p>';
   const q=[];
-  if(reg===0) q.push('L’IVA è ordinaria trimestrale, come sembra dalle carte, e non per cassa? Basta una conferma, da impostare in Parametri, «Regime IVA».');
   if(!+p.ivacred) q.push('Quanto credito IVA resta da prima di luglio 2026? Si inserisce in Parametri.');
   if(p.oggi.slice(5)>='12-20'||p.oggi.slice(5)<'03-16') q.push('Era dovuto l’acconto IVA di dicembre? Se sì, è stato versato?');
   for(const f of r.ignoti) q.push('Che cosa copre l’F24 di '+eur(f.tot)+' del '+dIT(f.d)+'?'+(f.usi.length?' Le ritenute ne spiegano solo '+eur(f.tot-f.resto)+'.':'')
@@ -1239,7 +1238,7 @@ function renderOggi(r){
   el('dChiedi').innerHTML=q.map(t=>'<li>'+esc(t)+'</li>').join('')||'<li>Niente in sospeso.</li>';
   el('nTit').textContent='Fatti accertati ('+S.note.length+')';
   el('nLista').innerHTML=S.note.map((n,i)=>'<li>'+esc(n.t)+(n.f?' <span class="small">'+esc(n.f)+'</span>':'')+' <button class="del" data-i="'+i+'" aria-label="Elimina questo fatto" title="Elimina">✕</button></li>').join('')||'<li class="small">Nessun fatto inserito.</li>';
-  el('ivaReg').textContent=['ordinaria, da confermare','ordinaria','per cassa'][reg];
+  el('ivaReg').textContent=reg===2?'per cassa':'ordinaria';
 }
 document.getElementById('nLista').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b||!confirm('Eliminare questo fatto?')) return;
