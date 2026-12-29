@@ -133,6 +133,7 @@ tr.todo td{background:#fff6d9}
     <div><label>Data rogito (saldi)</label><input type="date" id="rogito" value="2028-01-15"></div>
     <div><label>Margine sicurezza cassa (€)</label><input type="number" id="margine" value="0" step="5000"></div>
     <div><label>Interesse trim. IVA (%)</label><input type="number" id="intiva" value="1" step="0.1"></div>
+    <div><label>Versamenti IVA automatici</label><select id="ivaauto"><option value="0">No — li inserisco a mano</option><option value="1">Sì — alle scadenze trimestrali</option></select></div>
     <div><label>F24 ritenute automatico</label><select id="f24rit"><option value="1">Sì — 16 del mese dopo</option><option value="0">No</option></select></div>
     <div><label>SAL uscita: pagamento (gg dalla firma)</label><input type="number" id="ggsal" value="45" step="1"></div>
     <div><label>SAL entrata: incasso (gg dalla firma)</label><input type="number" id="ggsalE" value="15" step="1"></div>
@@ -223,7 +224,7 @@ tr.todo td{background:#fff6d9}
 'use strict';
 // ================== CONFIGURAZIONE CLOUD ==================
 const CONFIG={owner:'K4rl33',repo:'box-pratolungo',file:'dati.json',branch:'main'};
-const APP_VER = '6.1 privata del 30/11/2026';
+const APP_VER = '6.2 privata del 29/12/2026';
 function oggiLocale(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 // ==========================================================
 // base: [data, voce, tipo, imponibile, aliquota%, effettivo 0/1, IVA €, ritenuta €, altre spese €, scadenza SAL fissata]
@@ -242,7 +243,8 @@ const B = {imp:3, al:4, eff:5, iva:6, rit:7, alt:8, sal:9, nbox:10, prz:11};   /
 const U = {imp:2, al:3, eff:4, iva:5, rit:6, alt:7};   // indici riga «usc»
 const DEF = {
  base: [], usc: [], vend: [],
- par: {cap0:0, oggi:'2026-07-09', prezzo:65000, ivabox:22, ant:20, rogito:'2028-01-15', margine:0, intiva:1, f24rit:1, ggsal:45, ggsalE:15, utente:'—'},
+ par: {cap0:0, oggi:'2026-07-09', prezzo:65000, ivabox:22, ant:20, rogito:'2028-01-15', margine:0, intiva:1, ivaauto:0, f24rit:1, ggsal:45, ggsalE:15, utente:'—'},
+ regolati: {},   // {'Versamento IVA 3T 2026':1}: voce automatica che non muove più la cassa
  log: [],
  meta: {saveT:null, saveU:null}
 };
@@ -304,9 +306,12 @@ function normalizza(){
   S.vend.forEach(r=>{ if(r.length<3) r[2]=0; });
   if(!S.par.oggi) S.par.oggi='2026-07-09';
   if(!S.par.utente) S.par.utente='—';
+  if(S.par.ivaauto===undefined||S.par.ivaauto===null) S.par.ivaauto=0;   // scenari vecchi: IVA solo a mano
   if(S.par.f24rit===undefined||S.par.f24rit===null) S.par.f24rit=1;
   if(!S.par.ggsal) S.par.ggsal=45;
   if(S.par.ggsalE===undefined||S.par.ggsalE===null||S.par.ggsalE==='') S.par.ggsalE=15;
+  // versamenti automatici (IVA, F24 ritenute) già coperti da un F24 inserito a mano o non dovuti
+  if(!S.regolati || typeof S.regolati!=='object') S.regolati={};
   if(!Array.isArray(S.log)) S.log=[];
   if(!S.meta) S.meta={saveT:null,saveU:null};
 }
@@ -580,6 +585,13 @@ function scalaVendite(vend, nVend){
   return out;
 }
 
+// Movimento generato dall'app. Se è segnato come regolato resta visibile ma vale 0:
+// il pagamento vero, se c'è stato, è già nella cassa con la riga F24 inserita a mano.
+function autoMov(d,voce,importo){
+  const reg=!!(S.regolati&&S.regolati[voce]);
+  return {d, voce, m:reg?0:-importo, eff:0, auto:1, reg, importo};
+}
+
 function calcola(vend){
   vend = vend || S.vend;
   const p = S.par;
@@ -635,12 +647,13 @@ function calcola(vend){
   const cassaDi = m => m.imp+m.iva+(m.alt||0)-(m.rit||0);   // quello che passa in banca
   for(const m of inc) mov.push({d:m.d,voce:m.voce,m:cassaDi(m),eff:m.eff});
   for(const m of out) mov.push({d:m.d,voce:m.voce,m:-cassaDi(m),eff:m.eff});
-  for(const l of liq) if(l.vers>0.005) mov.push({d:l.scad,voce:'Versamento IVA '+l.per,m:-l.vers,eff:0});
+  // con l'automatico spento la tabella IVA resta solo informativa e non muove la cassa
+  if(p.ivaauto) for(const l of liq) if(l.vers>0.005) mov.push(autoMov(l.scad,'Versamento IVA '+l.per,l.vers));
   // ritenute d'acconto trattenute sulle uscite: versamento con F24 il 16 del mese successivo
   const ritM={};
   for(const m of out) if((m.rit||0)>0.005){ const k=m.d.slice(0,7); ritM[k]=(ritM[k]||0)+m.rit; }
   if(p.f24rit) for(const k of Object.keys(ritM))
-    mov.push({d:scadF24(k), voce:'F24 ritenute '+k.slice(5)+'/'+k.slice(0,4), m:-ritM[k], eff:0});
+    mov.push(autoMov(scadF24(k),'F24 ritenute '+k.slice(5)+'/'+k.slice(0,4),ritM[k]));
   // SAL: la data di firma/presentazione compare in calendario come promemoria (non muove cassa)
   for(const r of S.base) if(isSal(r[2]) && r[0] && !vuotaRiga(r,B))
     mov.push({d:r[0], voce:'SAL presentato — '+(r[1]||'')+' ('+(r[2]==='SE'?'incasso':'pagamento')+' a '+ggSal(r[2],p)+' gg)', m:0, eff:0, evt:1});
@@ -651,7 +664,7 @@ function calcola(vend){
   for(const [d,v] of byd) if(v<minV){minV=v;minD=d;}
   let cassaEff=0, nEff=0, overdue=0;
   for(const m of mov){
-    if(m.evt){ m.late=false; continue; }          // promemoria SAL: non è un movimento
+    if(m.evt||m.reg){ m.late=false; continue; }          // promemoria SAL: non è un movimento
     if(m.eff){ cassaEff+=m.m; nEff++; }
     else if(m.d<=p.oggi) overdue++;
     m.late = (!m.eff && m.d<=p.oggi);
@@ -1038,12 +1051,18 @@ function refresh(){
   }
   const tm=document.querySelector('#tabMov tbody'); tm.innerHTML='';
   for(const m of r.mov){
-    const st = m.evt ? '<span class="evt">▪ SAL presentato</span>'
+    const st = m.auto ? '<label style="display:inline-flex;align-items:center;gap:5px;margin:0"><input type="checkbox" class="creg" data-voce="'+m.voce+'" style="width:15px;height:15px"'+(m.reg?' checked':'')+'> già pagato con F24 a mano / non dovuto'+(m.reg?' ('+eur(m.importo)+')':'')+'</label>'
+      : m.evt ? '<span class="evt">▪ SAL presentato</span>'
       : m.eff ? '<span class="eff">✓ effettivo</span>'
       : (m.late ? '<span class="late">da riconciliare</span>' : '<span class="prev">previsto</span>');
     const cls = m.evt ? ' class="evt"' : (m.late ? ' class="todo"' : '');
     tm.insertAdjacentHTML('beforeend',`<tr${cls}><td>${dIT(m.d)}</td><td>${m.voce}</td><td>${st}</td><td class="num">${m.m>0?eur(m.m):''}</td><td class="num">${m.m<0?eur(-m.m):''}</td><td class="num ${m.cassa<S.par.margine?'neg':''}">${m.evt?'':eur(m.cassa)}</td></tr>`);
   }
+  tm.querySelectorAll('.creg').forEach(c=>c.addEventListener('change',()=>{
+    if(c.checked) S.regolati[c.dataset.voce]=1; else delete S.regolati[c.dataset.voce];
+    log('«'+c.dataset.voce+'» — '+(c.checked?'segnato già pagato / non dovuto':'riportato da versare'));
+    refresh();
+  }));
   renderLog();
   renderSaveInfo();
 }
