@@ -221,13 +221,13 @@ h3{font-size:16px;margin:18px 0 2px} #sOggi p{margin:0 0 8px;max-width:80ch}
 
 <div class="card" id="sVend">
   <h2>Vendite box per trimestre</h2>
-  <div class="tw"><table id="tabVend"><thead><tr><th>Data incasso anticipo</th><th>N. box previsti</th><th class="num">di cui venduti</th><th class="num">Da vendere</th><th>Eff.</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="tw"><table id="tabVend"><thead><tr><th>Data incasso anticipo</th><th>N. box previsti</th><th class="num">di cui venduti</th><th class="num">Da vendere</th><th>Chiuso</th><th></th></tr></thead><tbody></tbody></table></div>
   <div class="btns">
     <button class="sec" id="btnAddQ">+ trimestre</button>
     <button id="btnMin">Trova N minimo di box</button>
-    <span class="small">Mantiene fissi i trimestri consolidati e distribuisce i box aggiuntivi sugli altri, cercando il minimo che tiene la cassa ≥ margine.</span>
+    <span class="small">Mantiene fissi i trimestri chiusi e distribuisce i box aggiuntivi sugli altri, cercando il minimo che tiene la cassa ≥ margine.</span>
   </div>
-  <details class="aiuto"><summary>Come funziona</summary><div class="note"><b>Box venduti:</b> la tabella è la previsione. Quando arriva un acconto lo si registra nei «Movimenti appalto / affitti» con tipo <b>«Acconto box»</b>, indicando il numero di box e il prezzo imponibile per box. L'app toglie da sola quei box dalla previsione, partendo dal primo trimestre previsto non consolidato (colonna «di cui venduti»), e mette al rogito il saldo dei box venduti: <b>prezzo − acconti incassati</b>, con l'IVA della riga dell'acconto. Non serve più correggere a mano il numero dei box previsti.</div></details>
+  <details class="aiuto"><summary>Come funziona</summary><div class="note"><b>Box venduti:</b> la tabella è la previsione. Quando arriva un acconto lo si registra nei «Movimenti appalto / affitti» con tipo <b>«Acconto box»</b>, indicando il numero di box e il prezzo imponibile per box. L'app toglie da sola quei box dalla previsione, partendo dai trimestri chiusi e poi dal primo aperto (colonna «di cui venduti»), e mette al rogito il saldo dei box venduti: <b>prezzo − acconti incassati</b>, con l'IVA della riga dell'acconto. Non serve più correggere a mano il numero dei box previsti. <b>Chiuso</b> blocca un trimestre già concluso e non aggiunge incassi: i soldi contano solo dagli acconti registrati.</div></details>
 </div>
 
 <details class="card" id="sIva"><summary>Liquidazioni IVA trimestrali (<span id="ivaReg"></span>)</summary>
@@ -303,7 +303,7 @@ h3{font-size:16px;margin:18px 0 2px} #sOggi p{margin:0 0 8px;max-width:80ch}
 'use strict';
 // ================== CONFIGURAZIONE CLOUD ==================
 const CONFIG={owner:'K4rl33',repo:'box-pratolungo',file:'dati.json',branch:'main'};
-const APP_VER = '6.4 del 29/12/2026';
+const APP_VER = '6.5 del 29/12/2026';
 function oggiLocale(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 // ==========================================================
 // base: [data, voce, tipo, imponibile, aliquota%, effettivo 0/1, IVA €, ritenuta €, altre spese €, scadenza SAL fissata]
@@ -313,7 +313,7 @@ function oggiLocale(){ const d=new Date(); return d.getFullYear()+'-'+String(d.g
 //   per i SAL la data è quella di firma e il movimento cade a +ggsal giorni;
 //   l'indice 9 congela la scadenza quando la riga viene consolidata.
 // usc:  [descrizione, data, imponibile, aliquota%, effettivo, IVA €, ritenuta €, altre spese €]
-// vend: [data, n. box, effettivo]
+// vend: [data, n. box, chiuso]
 // Le posizioni 0..5 (base) e 0..4 (usc) sono quelle delle versioni <= 5.3: i
 // salvataggi vecchi si aprono senza conversioni e i tre nuovi importi vengono
 // ricavati in normalizza() (IVA = imponibile × aliquota, ritenuta e altre = 0),
@@ -658,16 +658,18 @@ function scadIVA(y,q){ return feriale([null,y+'-05-16',y+'-08-20',y+'-11-16',(y+
 function quarterOf(ds){ const [y,m]=ds.split('-').map(Number); return {y, q: Math.floor((m-1)/3)+1}; }
 function scadF24(ym){ let [y,m]=ym.split('-').map(Number); m++; if(m>12){m=1;y++;} return feriale(y+'-'+String(m).padStart(2,'0')+(m===8?'-20':'-16')); }
 
-// I box venduti (righe «Acconto box») si tolgono dalla previsione partendo dal
-// primo trimestre previsto non consolidato; i trimestri consolidati restano.
+// I box venduti (righe «Acconto box») si tolgono dalla previsione: prima dai
+// trimestri chiusi, poi dal primo ancora aperto. I soldi veri stanno solo negli
+// acconti: un trimestre chiuso non genera incassi, altrimenti si conterebbero due volte.
 function scalaVendite(vend, nVend){
   const out = vend.map(([d,n,eff])=>({d, orig:+n||0, n:+n||0, eff:eff?1:0, venduti:0}));
   let resto = nVend;
-  const ord = out.filter(v=>!v.eff && v.d).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  const ord = out.filter(v=>v.d).sort((a,b)=>b.eff-a.eff||(a.d<b.d?-1:a.d>b.d?1:0));
   for(const v of ord){
     if(resto<=0) break;
     const t=Math.min(v.n,resto); v.n-=t; v.venduti=t; resto-=t;
   }
+  out.scoperti = out.filter(v=>v.eff).reduce((t,v)=>t+v.n,0);   // chiusi ma senza acconto registrato
   out.resto = resto;      // venduti oltre la previsione
   return out;
 }
@@ -760,10 +762,10 @@ function calcola(vend){
   const sc = scalaVendite(vend, nVend);
   let totBox=nVend, nPrev=0;
   for(const v of sc){
-    const d=v.d, n=v.n, eff=v.eff;
-    if(!d||!n) continue; totBox+=+n; nPrev+=+n;
+    const d=v.d, n=v.n;
+    if(!d||!n||v.eff) continue; totBox+=+n; nPrev+=+n;
     const imp = n*p.prezzo*p.ant/100;
-    inc.push({d, voce:'Anticipo '+n+' box', imp, iva: imp*p.ivabox/100, rit:0, alt:0, eff:eff?1:0});
+    inc.push({d, voce:'Anticipo '+n+' box', imp, iva: imp*p.ivabox/100, rit:0, alt:0, eff:0});
   }
   if(nPrev>0){
     const imp = nPrev*p.prezzo*(1-p.ant/100);
@@ -818,7 +820,8 @@ function trovaMinimo(){
   const varDates = S.vend.filter(v=>!v[2]).map(v=>v[0]).filter(Boolean).sort();
   if(!varDates.length) return null;
   const nVend = S.base.filter(r=>isBox(r[2]) && r[0] && !vuotaRiga(r,B)).reduce((t,r)=>t+(+r[B.nbox]||0),0);
-  for(let k=nVend;k<=80;k++){
+  const giaCoperti = fixed.reduce((t,v)=>t+(+v[1]||0),0);   // i venduti riempiono prima i trimestri chiusi
+  for(let k=Math.max(0,nVend-giaCoperti);k<=80;k++){
     const counts=varDates.map(()=>0);
     for(let j=0;j<k;j++) counts[j%varDates.length]++;
     const trial = fixed.concat(varDates.map((d,i)=>[d,counts[i],0]));
@@ -1267,7 +1270,7 @@ function refresh(){
   document.querySelectorAll('#tabVend tbody tr').forEach((tr,i)=>{
     const v=r.sc[i]; if(!v) return;
     tr.querySelector('.cvend').textContent = v.venduti ? v.venduti : '—';
-    tr.querySelector('.cresto').textContent = v.eff ? '—' : v.n;
+    tr.querySelector('.cresto').textContent = v.eff ? (v.n ? v.n+' senza acconto' : '—') : v.n;
   });
   document.getElementById('kEff').textContent=eur(r.cassaEff);
   document.getElementById('kEffN').textContent=r.nEff+' movimenti consolidati al '+dIT(S.par.oggi);
@@ -1280,7 +1283,8 @@ function refresh(){
   const wb=document.getElementById('warnBox');
   let w='';
   if(!ok && S.base.length) w+='<div class="warn">⚠ La cassa scende sotto il margine di sicurezza: aumentare i box venduti (o l\'anticipo), oppure usare «Trova N minimo».</div>';
-  if(r.sc.resto>0) w+='<div class="warn">⚠ Gli acconti registrano '+r.nVend+' box venduti, '+r.sc.resto+' in più di quelli previsti nei trimestri non consolidati: aggiornare la previsione.</div>';
+  if(r.sc.resto>0) w+='<div class="warn">⚠ Gli acconti registrano '+r.nVend+' box venduti, '+r.sc.resto+' in più di quelli previsti nei trimestri: aggiornare la previsione.</div>';
+  if(r.sc.scoperti>0) w+='<div class="warn">⚠ Nei trimestri chiusi '+(r.sc.scoperti===1?'1 box non ha':r.sc.scoperti+' box non hanno')+' un acconto registrato e non '+(r.sc.scoperti===1?'è contato':'sono contati')+': registra l’acconto nei Movimenti, oppure riapri il trimestre se il box è ancora da vendere.</div>';
   if(r.overdue>0) w+='<div class="warn">⚠ '+r.overdue+' moviment'+(r.overdue===1?'o previsto':'i previsti')+' con data ≤ oggi non ancora consolidat'+(r.overdue===1?'o':'i')+': verificare se avvenut'+(r.overdue===1?'o':'i')+' e spuntare «Eff.» o spostare la data.</div>';
   wb.innerHTML=w;
   const ti=document.querySelector('#tabIva tbody'); ti.innerHTML='';
