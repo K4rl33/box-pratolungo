@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulatore Box Pratolungo — Gestione economica</title>
 <style>
-:root{--bg:#f2f4f7;--card:#fff;--ink:#1a2233;--mut:#6b7385;--acc:#1f5fbf;--ok:#1d7a3e;--ko:#b23231;--bd:#dde1e8}
+:root{--bg:#f2f4f7;--card:#fff;--ink:#1a2233;--mut:#525c70;--acc:#1f5fbf;--ok:#1d7a3e;--ko:#b23231;--bd:#dde1e8}
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:1150px;font:14px/1.45 -apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);padding:18px 16px 40px}
+body{margin:0 auto;max-width:1320px;font:15px/1.5 -apple-system,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);padding:18px 16px 40px}
 h1{font-size:20px;margin:0 0 3px}
-h2{font-size:13px;margin:0 0 12px;text-transform:uppercase;letter-spacing:.05em;color:var(--acc)}
-.sub{color:var(--mut);font-size:12px;margin-bottom:4px;max-width:900px}
-.saveinfo{font-size:12px;color:var(--mut);margin-bottom:2px}
+h2{font-size:18px;margin:0 0 12px;color:var(--ink)}
+.sub{color:var(--mut);font-size:14px;margin-bottom:4px;max-width:900px}
+.saveinfo{font-size:13px;color:var(--mut);margin-bottom:10px}
 .saveinfo b{color:var(--ink)}
-.cloudline{font-size:12px;margin-bottom:16px;font-weight:600}
+.cloudline{font-size:13px;font-weight:600}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px 18px;margin-bottom:14px}
 details.card{padding:10px 18px}
 details.card[open]{padding:10px 18px 16px}
-label{display:block;font-size:11px;color:var(--mut);margin-bottom:3px;white-space:nowrap}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px;white-space:nowrap}
 input,select{padding:6px 8px;border:1px solid var(--bd);border-radius:6px;font:inherit;background:#fbfcff;width:100%}
 input:focus{outline:2px solid #bcd3f5}
 input:disabled,select:disabled{background:#eef0f4;color:var(--mut);cursor:default}
@@ -29,12 +29,12 @@ tr.evt td{background:#f4f7fd}
 input[type=checkbox]{width:18px;height:18px;cursor:pointer;vertical-align:middle}
 .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{border-collapse:collapse;font-size:12.5px;width:100%}
+table{border-collapse:collapse;font-size:14px;width:100%;font-variant-numeric:tabular-nums}
 th{text-align:left;color:var(--mut);font-weight:600;padding:5px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
 td{padding:4px 8px;border-bottom:1px solid #eef0f4;white-space:nowrap;vertical-align:middle}
-td input{padding:4px 6px;font-size:12.5px}
-input.dt{width:118px} input.n1{width:74px} input.n2{width:52px} input.tx{width:100%;min-width:116px}
-select.tp{width:auto;min-width:96px;max-width:170px;padding:4px 2px 4px 4px;font-size:12.5px}
+td input{padding:5px 6px;font-size:14px}
+input.dt{width:122px} input.n1{width:88px} td.cimp input.n1{width:98px} input.n2{width:46px} input.tx{width:100%;min-width:190px}
+select.tp{width:auto;min-width:96px;max-width:170px;padding:5px 2px 5px 4px;font-size:14px}
 .salrow{display:flex;align-items:center;gap:3px;margin-top:3px}
 .salpre{font-size:11px;color:var(--acc);font-weight:700}
 .boxrow input.n2{width:44px}
@@ -55,8 +55,8 @@ tr.lock .salpre{color:var(--mut)}
 .num{text-align:right}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
 .kpi .card{margin:0;padding:11px 14px}
-.kpi .v{font-size:19px;font-weight:700;margin-top:2px}
-.kpi .l{font-size:11px;color:var(--mut)}
+.kpi .v{font-size:21px;font-weight:700;margin-top:2px}
+.kpi .l{font-size:13px;color:var(--mut)}
 .ok{color:var(--ok)} .ko{color:#b23231}
 .badge{display:inline-block;padding:3px 12px;border-radius:20px;font-weight:700;font-size:13px}
 .badge.ok{background:#e2f3e8;color:var(--ok)} .badge.ko{background:#fae4e4;color:#b23231}
@@ -64,16 +64,67 @@ button{background:var(--acc);color:#fff;border:0;border-radius:7px;padding:8px 1
 button.sec{background:#e8edf6;color:var(--acc)}
 button:hover{filter:brightness(1.08)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
-.small{font-size:11px;color:var(--mut)}
-summary{cursor:pointer;font-weight:600;color:var(--acc);padding:6px 0;font-size:13.5px}
+.small{font-size:13px;color:var(--mut)}
+summary{cursor:pointer;font-weight:700;color:var(--ink);padding:6px 0;font-size:18px}
 .neg{color:#b23231;font-weight:600}
-.warn{background:#fff8e1;border:1px solid #f0e0a0;border-radius:8px;padding:8px 10px;font-size:12px;margin-top:10px}
+.warn{background:#fff8e1;border:1px solid #f0e0a0;border-radius:8px;padding:10px 12px;font-size:14px;margin-top:10px}
 .del{background:none;border:0;color:#b23231;cursor:pointer;font-size:14px;padding:0 4px}
 tr.todo td{background:#fff6d9}
 .eff{color:var(--ok);font-weight:700}
 .prev{color:var(--mut)}
 .late{color:#a8760a;font-weight:600}
-.note{font-size:11px;color:var(--mut);margin-top:10px}
+.note{font-size:13.5px;color:var(--mut);margin-top:6px;max-width:80ch}
+/* barra fissa: ricerca, salvataggio e salto alle sezioni */
+#barra{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--bd);margin:0 -16px 14px;padding:10px 16px 8px}
+#barra .riga1{display:flex;gap:10px;align-items:center}
+#cerca{flex:1;min-width:0;max-width:460px;font-size:16px;padding:9px 12px;background:#fff;border-color:#aeb7c6}
+#btnSalva2{margin-left:auto;white-space:nowrap}
+#barra .link{display:flex;gap:4px 18px;flex-wrap:wrap;margin:8px 0 4px}
+#barra .link a{color:var(--acc);font-weight:600;text-decoration:none;padding:3px 0;white-space:nowrap}
+#barra .link a:hover{text-decoration:underline}
+.card,.kpi{scroll-margin-top:125px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.filtri{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
+.filtri button{background:#e8edf6;color:var(--acc);padding:6px 12px}
+.filtri button[aria-pressed=true]{background:var(--acc);color:#fff}
+.tw.alta{max-height:70vh;overflow:auto}
+.tw.alta th{position:sticky;top:0;background:var(--card);z-index:2;box-shadow:0 1px 0 var(--bd)}
+tr[hidden]{display:none!important}
+td.voce{white-space:normal;min-width:220px}
+.tot{font-weight:600}
+tr.ent .tot{color:var(--ok)} tr.ent .tot::before{content:'+ '} tr.usc .tot::before{content:'− '}
+tr.nuova td{background:#e7f0ff}
+.aiuto{margin-top:10px} .aiuto summary{font-size:14px;font-weight:600;color:var(--acc)}
+@media(max-width:760px){
+  body{padding:10px 10px 40px} .card{padding:12px} details.card,details.card[open]{padding:8px 12px 12px}
+  #barra{margin:0 -10px 12px;padding:8px 10px 4px} #barra .link{flex-wrap:nowrap;overflow-x:auto;gap:16px;padding-bottom:4px}
+  #nCerca:empty{display:none} #btnSalva2{padding:9px 10px;font-size:14px}
+  .kpi{grid-template-columns:1fr 1fr}
+  .tw.alta{max-height:none} .tw thead{display:none} .tw table,.tw tbody{display:block}
+  #tabLog tr{display:block;padding:6px 0} #tabLog td{display:block;border:0;white-space:normal;padding:1px 0}
+  .tw tr[class],.tw tr:not([class]){border-bottom:2px solid var(--bd)}
+  #tabBase tr,#tabUsc tr,#tabMov tr,#tabVend tr,#tabIva tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px 8px;padding:10px 6px}
+  #tabBase tbody td,#tabUsc tbody td,#tabMov td,#tabVend td,#tabIva td{border:0;padding:2px 0;text-align:left;min-width:0;background:none}
+  #tabMov td:empty{display:none}
+  .tw td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut);font-weight:400}
+  .tw tr.ent .tot::before,.tw tr.usc .tot::before{content:attr(data-l)}
+  td.cvoce,#tabMov td.voce{grid-column:1/-1;order:-1}
+  #tabBase td:nth-child(2),#tabBase td:nth-child(4),#tabUsc td:nth-child(2),#tabMov td:nth-child(3){grid-column:span 2}
+  .tw td input:not([type=checkbox]),.tw td select.tp{width:100%;min-width:0;max-width:none}
+  .tw tr.todo{background:#fff6d9} .tw tr.lock{background:#f5f9f6} .tw tr.evt{background:#f4f7fd}
+}
+h3{font-size:16px;margin:18px 0 2px} #sOggi p{margin:0 0 8px;max-width:80ch}
+.oggi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 28px}
+.oggi .l{font-size:14px;color:var(--mut)} .oggi .v{font-size:25px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.oggi .ipo .v,.dimp.ipo{color:#8a5a00}
+#sOggi .esito{margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)}
+.driga{display:grid;grid-template-columns:105px minmax(0,1fr) 130px 190px;gap:2px 14px;padding:9px 0;border-top:1px solid var(--bd);align-items:start}
+.driga .dimp{text-align:right;font-weight:700;font-variant-numeric:tabular-nums} .driga label{color:var(--ink);display:flex;gap:7px;align-items:center;margin:0}
+.grado{font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:5px;background:#eef0f4;color:var(--mut);margin-left:4px;white-space:nowrap} .grado.certa{background:#e2f3e8;color:#176434} .grado.probabile{background:#fdf0d2;color:#7a4f00}
+#nLista{margin:4px 0 8px;padding-left:20px;max-width:85ch} #nLista li{margin-bottom:6px} #nNuova{max-width:560px}
+.driga.reg b,.driga.reg .dimp{text-decoration:line-through;color:var(--mut)}
+#dChiedi{margin:4px 0 0;padding-left:20px;max-width:80ch} #dChiedi li{margin-bottom:4px}
+@media(max-width:760px){.oggi{grid-template-columns:1fr;gap:12px} .driga{grid-template-columns:1fr auto} .driga>:nth-child(2){grid-column:1/-1;order:3} .driga>:nth-child(4){grid-column:1/-1;order:4}}
 #lock{position:fixed;inset:0;background:rgba(20,26,38,.97);z-index:50;display:none;align-items:center;justify-content:center}
 #lock .card{width:360px}
 </style>
@@ -92,11 +143,37 @@ tr.todo td{background:#fff6d9}
 
 <div class="verbar"><span>Versione <b>stabile</b> in uso</span><a href="beta/">Passa alla versione successiva (beta) →</a></div>
 <h1>Simulatore economico — Box Pratolungo</h1>
-<div class="sub">Appalto principale + nuove uscite previste + vendite box (anticipo alla prenotazione, saldo al rogito). IVA trimestrale per cassa. La colonna <b>Eff.</b> consolida i movimenti realmente avvenuti e <b>blocca la riga</b>: per correggerla si toglie la spunta. I dati sono cifrati sul cloud e si sbloccano con la password personale.</div>
+<div class="sub">Spunta <b>Eff.</b> quando un movimento è davvero avvenuto: la riga si blocca. Per correggerla, togli la spunta.</div>
 <div class="saveinfo" id="saveInfo"></div>
-<div class="cloudline" id="cloudStatus">Caricamento dati dal cloud…</div>
+<nav id="barra">
+  <div class="riga1">
+    <input type="search" id="cerca" placeholder="Cerca voce, importo o data" aria-label="Cerca voce, importo o data" autocomplete="off">
+    <span class="small" id="nCerca" aria-live="polite"></span>
+    <button id="btnSalva2">Salva su cloud</button>
+  </div>
+  <div class="link"><a href="#sOggi">Ad oggi</a><a href="#sRiep">Previsione</a><a href="#sMov">Movimenti</a><a href="#sCassa">Saldo giorno per giorno</a><a href="#sUsc">Uscite previste</a><a href="#sVend">Vendite box</a><a href="#sIva">IVA</a><a href="#sPar">Parametri</a><a href="#sLog">Log</a></div>
+  <div class="cloudline" id="cloudStatus">Caricamento dati dal cloud…</div>
+</nav>
 
-<div class="kpi">
+<section class="card" id="sOggi">
+  <h2>Situazione ad oggi</h2>
+  <div class="oggi">
+    <div><div class="l">In cassa</div><div class="v" id="oCassa"></div><div class="small">Numero sicuro: solo movimenti avvenuti.</div></div>
+    <div><div class="l">Scaduto e non pagato</div><div class="v" id="oScad"></div><div class="small" id="oScadN"></div></div>
+    <div class="ipo"><div class="l">IVA da tenere da parte</div><div class="v" id="oRis"></div><div class="small" id="oRisN"></div></div>
+  </div>
+  <p class="esito" id="oEsito"></p>
+  <h3>Deduzioni plausibili</h3>
+  <p class="small">Le calcola l’app dai movimenti: nessuna è confermata dal commercialista. Se una è già pagata o non è dovuta, spuntala.</p>
+  <div class="filtri" id="fDed"><span>Nel saldo previsto conta</span><button type="button" data-f="0">Solo quello che ho inserito</button><button type="button" data-f="1">Anche le deduzioni</button></div>
+  <div id="dAperte"></div>
+  <details class="aiuto"><summary id="dPagT"></summary><div id="dPag"></div></details>
+  <details class="aiuto"><summary id="nTit"></summary><ul id="nLista"></ul>
+    <div class="btns"><input type="text" id="nNuova" placeholder="Fatto accertato, con la fonte" aria-label="Nuovo fatto accertato"><button class="sec" id="btnNota">Aggiungi</button></div></details>
+  <details class="aiuto"><summary>Da chiedere al commercialista</summary><ul id="dChiedi"></ul></details>
+</section>
+
+<div class="kpi" id="sRiep">
   <div class="card"><div class="l">Verdetto</div><div class="v" id="kVerd"></div></div>
   <div class="card"><div class="l">Cassa effettiva ad oggi</div><div class="v" id="kEff"></div><div class="small" id="kEffN"></div></div>
   <div class="card"><div class="l">Box nello scenario</div><div class="v" id="kBox"></div><div class="small" id="kBoxN"></div></div>
@@ -121,7 +198,43 @@ tr.todo td{background:#fff6d9}
   <div id="warnBox"></div>
 </div>
 
-<div class="card">
+<details class="card" id="sMov" open><summary>Movimenti</summary>
+  <div class="filtri" id="fBase"><button type="button" data-f="prev">Previsti</button><button type="button" data-f="eff">Già avvenuti</button><button type="button" data-f="sal">SAL</button><button type="button" data-f="box">Box</button><button type="button" data-f="tutti">Tutti</button><span class="small" id="nBase"></span></div>
+  <div class="tw alta"><table id="tabBase"><thead><tr><th>Eff.</th><th>Data</th><th>Voce</th><th>Tipo</th><th class="num">Totale banca €</th><th class="num">Imponibile €</th><th class="num">IVA %</th><th class="num">IVA €</th><th class="num">Ritenuta €</th><th class="num">Altre spese €</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="btns"><button class="sec" id="btnAddB">+ movimento</button>
+    <button class="sec" id="btnSalAuto">Classifica le voci SAL</button>
+    <span class="small">Mette il tipo giusto su tutte le righe con «SAL» nel nome, senza spostare incassi e pagamenti.</span></div>
+  <details class="aiuto"><summary>Come si compila</summary><div class="note">Stesse regole della tabella sopra. Sulle <b>entrate</b> la ritenuta è quella che il cliente trattiene a te: riduce l'incasso e basta. Sulle <b>uscite</b> è quella che trattieni tu al professionista: riduce il bonifico oggi e torna come <b>F24 ritenute</b> il 16 del mese successivo (movimento generato in automatico, disattivabile nei Parametri).<br><b>SAL:</b> scegliendo nel <b>Tipo</b> «SAL uscita» o «SAL entrata», la <b>Data</b> diventa la data di firma/presentazione del SAL e il movimento di cassa si sposta da solo: <b>+45 giorni</b> per i SAL in uscita (pagamento all'impresa), <b>+15 giorni</b> per quelli in entrata (incasso) — termini modificabili nei Parametri. Sotto la data di firma compare la scadenza in azzurro: è calcolata, ma <b>si può scrivere sopra la data reale</b> se il SAL viene pagato o incassato prima o dopo (svuotando quel campo si torna al calcolo automatico). In calendario appare anche la riga azzurra «SAL presentato».<br><b>Acconto box:</b> per gli acconti dei clienti scegliere il tipo «Acconto box» e scrivere sotto il numero di box e il prezzo imponibile per box; gli importi della riga sono quelli realmente incassati (IVA con l'aliquota del contratto). Per un secondo acconto dello stesso box si usa ancora «Acconto box» con n. box = 0. Cambiando tipo la scadenza non si muove: è la data di firma che viene ricalcolata all'indietro. Consolidando la riga la scadenza resta fissata a quella data anche se in seguito si cambia il termine.</div></details>
+</details>
+
+<details class="card" id="sCassa" open><summary>Saldo giorno per giorno</summary>
+  <div class="filtri" id="fMov"><button type="button" data-f="dopo">Da oggi in poi</button><button type="button" data-f="prima">Passati</button><button type="button" data-f="tutti">Tutti</button><span class="small" id="nMov"></span></div>
+  <div class="tw alta"><table id="tabMov"><thead><tr><th>Data</th><th>Voce</th><th>Stato</th><th class="num">Entrata</th><th class="num">Uscita</th><th class="num">Cassa</th></tr></thead><tbody></tbody></table></div>
+</details>
+
+<div class="card" id="sUsc">
+  <h2>Nuove uscite previste</h2>
+  <div class="tw"><table id="tabUsc"><thead><tr><th>Eff.</th><th>Data</th><th>Descrizione</th><th class="num">Totale banca €</th><th class="num">Imponibile €</th><th class="num">IVA %</th><th class="num">IVA €</th><th class="num">Ritenuta €</th><th class="num">Altre spese €</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="btns"><button class="sec" id="btnAddU">+ voce</button></div>
+  <details class="aiuto"><summary>Come si compila</summary><div class="note"><b>Come compilare:</b> in ogni casella il numero che hai, <b>0</b> dove non c'è. <b>Totale banca = Imponibile + IVA + Altre spese − Ritenuta</b>: è il movimento che vedi sul conto, ed è quello che muove la cassa. La <b>IVA %</b> è solo una scorciatoia per riempire l'IVA in euro (che resta sempre sovrascrivibile). Se di una spesa conosci <i>solo</i> il totale del conto, mettilo tutto in <b>Altre spese</b>: la cassa è corretta e l'IVA resta fuori dalla liquidazione finché non arriva la fattura.</div></details>
+</div>
+
+<div class="card" id="sVend">
+  <h2>Vendite box per trimestre</h2>
+  <div class="tw"><table id="tabVend"><thead><tr><th>Data incasso anticipo</th><th>N. box previsti</th><th class="num">di cui venduti</th><th class="num">Da vendere</th><th>Eff.</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="btns">
+    <button class="sec" id="btnAddQ">+ trimestre</button>
+    <button id="btnMin">Trova N minimo di box</button>
+    <span class="small">Mantiene fissi i trimestri consolidati e distribuisce i box aggiuntivi sugli altri, cercando il minimo che tiene la cassa ≥ margine.</span>
+  </div>
+  <details class="aiuto"><summary>Come funziona</summary><div class="note"><b>Box venduti:</b> la tabella è la previsione. Quando arriva un acconto lo si registra nei «Movimenti appalto / affitti» con tipo <b>«Acconto box»</b>, indicando il numero di box e il prezzo imponibile per box. L'app toglie da sola quei box dalla previsione, partendo dal primo trimestre previsto non consolidato (colonna «di cui venduti»), e mette al rogito il saldo dei box venduti: <b>prezzo − acconti incassati</b>, con l'IVA della riga dell'acconto. Non serve più correggere a mano il numero dei box previsti.</div></details>
+</div>
+
+<details class="card" id="sIva"><summary>Liquidazioni IVA trimestrali (<span id="ivaReg"></span>)</summary>
+  <div class="tw"><table id="tabIva"><thead><tr><th>Periodo</th><th>Scadenza</th><th class="num">Debito</th><th class="num">Credito</th><th class="num">Riporto</th><th class="num">Versamento (+int.)</th><th class="num">Credito a nuovo</th></tr></thead><tbody></tbody></table></div>
+</details>
+
+<div class="card" id="sPar">
   <h2>Parametri</h2>
   <div class="fields">
     <div><label>Capitale iniziale al 07/07/2026 (€)</label><input type="number" id="cap0" value="0" step="100"></div>
@@ -133,8 +246,8 @@ tr.todo td{background:#fff6d9}
     <div><label>Data rogito (saldi)</label><input type="date" id="rogito" value="2028-01-15"></div>
     <div><label>Margine sicurezza cassa (€)</label><input type="number" id="margine" value="0" step="5000"></div>
     <div><label>Interesse trim. IVA (%)</label><input type="number" id="intiva" value="1" step="0.1"></div>
-    <div><label>Versamenti IVA automatici</label><select id="ivaauto"><option value="0">No — li inserisco a mano</option><option value="1">Sì — alle scadenze trimestrali</option></select></div>
-    <div><label>F24 ritenute automatico</label><select id="f24rit"><option value="1">Sì — 16 del mese dopo</option><option value="0">No</option></select></div>
+    <div><label>Regime IVA</label><select id="regime"><option value="0">Ordinaria — da confermare</option><option value="1">Ordinaria — confermata</option><option value="2">Per cassa — confermata</option></select></div>
+    <div><label>Credito IVA prima di luglio 2026 (€)</label><input type="number" id="ivacred" value="0" step="100"></div>
     <div><label>SAL uscita: pagamento (gg dalla firma)</label><input type="number" id="ggsal" value="45" step="1"></div>
     <div><label>SAL entrata: incasso (gg dalla firma)</label><input type="number" id="ggsalE" value="15" step="1"></div>
     <div><label>Utente (dalla password)</label><input type="text" id="utente" value="—" disabled></div>
@@ -142,46 +255,7 @@ tr.todo td{background:#fff6d9}
   <div class="note">NB: acconti incassati da persone fisiche prima del rogito richiedono fideiussione ex D.lgs 122/2005 — da verificare col notaio. I movimenti con data passata e non consolidati sono evidenziati in giallo (da riconciliare). Cambiando il termine di pagamento dei SAL si ricalcolano le scadenze di tutte le righe con «SAL firmato il», tranne quelle già consolidate.</div>
 </div>
 
-<div class="card">
-  <h2>Vendite box per trimestre</h2>
-  <div class="tw"><table id="tabVend"><thead><tr><th>Data incasso anticipo</th><th>N. box previsti</th><th class="num">di cui venduti</th><th class="num">Da vendere</th><th>Eff.</th><th></th></tr></thead><tbody></tbody></table></div>
-  <div class="btns">
-    <button class="sec" id="btnAddQ">+ trimestre</button>
-    <button id="btnMin">Trova N minimo di box</button>
-    <span class="small">Mantiene fissi i trimestri consolidati e distribuisce i box aggiuntivi sugli altri, cercando il minimo che tiene la cassa ≥ margine.</span>
-  </div>
-  <div class="note"><b>Box venduti:</b> la tabella è la previsione. Quando arriva un acconto lo si registra nei «Movimenti appalto / affitti» con tipo <b>«Acconto box»</b>, indicando il numero di box e il prezzo imponibile per box. L'app toglie da sola quei box dalla previsione, partendo dal primo trimestre previsto non consolidato (colonna «di cui venduti»), e mette al rogito il saldo dei box venduti: <b>prezzo − acconti incassati</b>, con l'IVA della riga dell'acconto. Non serve più correggere a mano il numero dei box previsti.</div>
-</div>
-
-<div class="card">
-  <h2>Nuove uscite previste</h2>
-  <div class="tw"><table id="tabUsc"><thead><tr><th>Descrizione</th><th>Data</th><th class="num">Imponibile €</th><th class="num">IVA %</th><th class="num">IVA €</th><th class="num">Ritenuta €</th><th class="num">Altre spese €</th><th class="num">Totale banca €</th><th>Eff.</th><th></th></tr></thead><tbody></tbody></table></div>
-  <div class="btns"><button class="sec" id="btnAddU">+ voce</button></div>
-  <div class="note"><b>Come compilare:</b> in ogni casella il numero che hai, <b>0</b> dove non c'è. <b>Totale banca = Imponibile + IVA + Altre spese − Ritenuta</b>: è il movimento che vedi sul conto, ed è quello che muove la cassa. La <b>IVA %</b> è solo una scorciatoia per riempire l'IVA in euro (che resta sempre sovrascrivibile). Se di una spesa conosci <i>solo</i> il totale del conto, mettilo tutto in <b>Altre spese</b>: la cassa è corretta e l'IVA resta fuori dalla liquidazione finché non arriva la fattura.</div>
-</div>
-
-<details class="card" open><summary>Movimenti appalto / affitti (modificabili)</summary>
-  <div class="tw"><table id="tabBase"><thead><tr><th>Data</th><th>Voce</th><th>Tipo</th><th class="num">Imponibile €</th><th class="num">IVA %</th><th class="num">IVA €</th><th class="num">Ritenuta €</th><th class="num">Altre spese €</th><th class="num">Totale banca €</th><th>Eff.</th><th></th></tr></thead><tbody></tbody></table></div>
-  <div class="btns"><button class="sec" id="btnAddB">+ movimento</button>
-    <button class="sec" id="btnSalAuto">Classifica le voci SAL</button>
-    <span class="small">Mette il tipo giusto su tutte le righe con «SAL» nel nome, senza spostare incassi e pagamenti.</span></div>
-  <div class="note">Stesse regole della tabella sopra. Sulle <b>entrate</b> la ritenuta è quella che il cliente trattiene a te: riduce l'incasso e basta. Sulle <b>uscite</b> è quella che trattieni tu al professionista: riduce il bonifico oggi e torna come <b>F24 ritenute</b> il 16 del mese successivo (movimento generato in automatico, disattivabile nei Parametri).<br><b>SAL:</b> scegliendo nel <b>Tipo</b> «SAL uscita» o «SAL entrata», la <b>Data</b> diventa la data di firma/presentazione del SAL e il movimento di cassa si sposta da solo: <b>+45 giorni</b> per i SAL in uscita (pagamento all'impresa), <b>+15 giorni</b> per quelli in entrata (incasso) — termini modificabili nei Parametri. Sotto la data di firma compare la scadenza in azzurro: è calcolata, ma <b>si può scrivere sopra la data reale</b> se il SAL viene pagato o incassato prima o dopo (svuotando quel campo si torna al calcolo automatico). In calendario appare anche la riga azzurra «SAL presentato».<br><b>Acconto box:</b> per gli acconti dei clienti scegliere il tipo «Acconto box» e scrivere sotto il numero di box e il prezzo imponibile per box; gli importi della riga sono quelli realmente incassati (IVA con l'aliquota del contratto). Per un secondo acconto dello stesso box si usa ancora «Acconto box» con n. box = 0. Cambiando tipo la scadenza non si muove: è la data di firma che viene ricalcolata all'indietro. Consolidando la riga la scadenza resta fissata a quella data anche se in seguito si cambia il termine.</div>
-</details>
-
-<details class="card"><summary>Liquidazioni IVA trimestrali (per cassa)</summary>
-  <div class="tw"><table id="tabIva"><thead><tr><th>Periodo</th><th>Scadenza</th><th class="num">Debito</th><th class="num">Credito</th><th class="num">Riporto</th><th class="num">Versamento (+int.)</th><th class="num">Credito a nuovo</th></tr></thead><tbody></tbody></table></div>
-</details>
-
-<details class="card" open><summary>Movimenti di cassa (cronologici)</summary>
-  <div class="tw"><table id="tabMov"><thead><tr><th>Data</th><th>Voce</th><th>Stato</th><th class="num">Entrata</th><th class="num">Uscita</th><th class="num">Cassa</th></tr></thead><tbody></tbody></table></div>
-</details>
-
-<details class="card"><summary>Log modifiche</summary>
-  <div class="tw"><table id="tabLog"><thead><tr><th>Quando</th><th>Chi</th><th>Azione</th></tr></thead><tbody></tbody></table></div>
-  <div class="btns"><button class="sec" id="btnClearLog">Svuota log</button></div>
-</details>
-
-<div class="card">
+<div class="card" id="sSalva">
   <h2>Salvataggio</h2>
   <div class="btns">
     <button id="btnSaveCloud">Salva su cloud</button>
@@ -193,6 +267,11 @@ tr.todo td{background:#fff6d9}
   </div>
   <div class="note"><b>Come funziona:</b> chi apre la pagina inserisce solo la propria password: i dati arrivano dal cloud cifrati e vengono sbloccati in locale; la password identifica anche l'utente nei salvataggi e nel log. «Salva su cloud» ricifra e pubblica. Il backup locale (JSON) è in chiaro: conservarlo in un posto sicuro.</div>
 </div>
+
+<details class="card" id="sLog"><summary>Log modifiche</summary>
+  <div class="tw"><table id="tabLog"><thead><tr><th>Quando</th><th>Chi</th><th>Azione</th></tr></thead><tbody></tbody></table></div>
+  <div class="btns"><button class="sec" id="btnClearLog">Svuota log</button></div>
+</details>
 
 <details class="card" id="tokenCard">
   <summary>Token GitHub — aggiornalo se il salvataggio dà «HTTP 401»</summary>
@@ -224,7 +303,7 @@ tr.todo td{background:#fff6d9}
 'use strict';
 // ================== CONFIGURAZIONE CLOUD ==================
 const CONFIG={owner:'K4rl33',repo:'box-pratolungo',file:'dati.json',branch:'main'};
-const APP_VER = '6.2 privata del 29/12/2026';
+const APP_VER = '6.4 del 29/12/2026';
 function oggiLocale(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 // ==========================================================
 // base: [data, voce, tipo, imponibile, aliquota%, effettivo 0/1, IVA €, ritenuta €, altre spese €, scadenza SAL fissata]
@@ -243,8 +322,9 @@ const B = {imp:3, al:4, eff:5, iva:6, rit:7, alt:8, sal:9, nbox:10, prz:11};   /
 const U = {imp:2, al:3, eff:4, iva:5, rit:6, alt:7};   // indici riga «usc»
 const DEF = {
  base: [], usc: [], vend: [],
- par: {cap0:0, oggi:'2026-07-09', prezzo:65000, ivabox:22, ant:20, rogito:'2028-01-15', margine:0, intiva:1, ivaauto:0, f24rit:1, ggsal:45, ggsalE:15, utente:'—'},
+ par: {cap0:0, oggi:'2026-07-09', prezzo:65000, ivabox:22, ant:20, rogito:'2028-01-15', margine:0, intiva:1, ivaauto:0, f24rit:1, ded:1, regime:0, ivacred:0, ggsal:45, ggsalE:15, utente:'—'},
  regolati: {},   // {'Versamento IVA 3T 2026':1}: voce automatica che non muove più la cassa
+ note: [],       // fatti accertati: [{t:testo, f:fonte}], stanno nei dati cifrati e non nel codice
  log: [],
  meta: {saveT:null, saveU:null}
 };
@@ -308,15 +388,20 @@ function normalizza(){
   if(!S.par.utente) S.par.utente='—';
   if(S.par.ivaauto===undefined||S.par.ivaauto===null) S.par.ivaauto=0;   // scenari vecchi: IVA solo a mano
   if(S.par.f24rit===undefined||S.par.f24rit===null) S.par.f24rit=1;
+  // 6.4: ded = le deduzioni entrano nel saldo; regime 0 = ordinaria presunta, 1 = ordinaria confermata, 2 = per cassa confermata
+  if(S.par.ded===undefined||S.par.ded===null) S.par.ded=1;
+  if(S.par.regime===undefined||S.par.regime===null) S.par.regime=0;
+  if(S.par.ivacred===undefined||S.par.ivacred===null) S.par.ivacred=0;
   if(!S.par.ggsal) S.par.ggsal=45;
   if(S.par.ggsalE===undefined||S.par.ggsalE===null||S.par.ggsalE==='') S.par.ggsalE=15;
   // versamenti automatici (IVA, F24 ritenute) già coperti da un F24 inserito a mano o non dovuti
   if(!S.regolati || typeof S.regolati!=='object') S.regolati={};
+  if(!Array.isArray(S.note)) S.note=[];
   if(!Array.isArray(S.log)) S.log=[];
   if(!S.meta) S.meta={saveT:null,saveU:null};
 }
 
-const eur = v => v.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const eur = v => v.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'})+' €';
 const dIT = s => { const [y,m,d]=s.split('-'); return d+'/'+m+'/'+y; };
 const dTime = iso => { const d=new Date(iso);
   return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
@@ -567,9 +652,11 @@ async function attivaProtezione(){
 }
 
 // ---------------- motore di calcolo ----------------
-function scadIVA(y,q){ return [null,y+'-05-16',y+'-08-20',y+'-11-16',(y+1)+'-03-16'][q]; }
+// sabato e domenica: la scadenza passa al lunedì
+function feriale(ds){ const g=new Date(ds+'T12:00:00').getDay(); return g===6?addGiorni(ds,2):g===0?addGiorni(ds,1):ds; }
+function scadIVA(y,q){ return feriale([null,y+'-05-16',y+'-08-20',y+'-11-16',(y+1)+'-03-16'][q]); }
 function quarterOf(ds){ const [y,m]=ds.split('-').map(Number); return {y, q: Math.floor((m-1)/3)+1}; }
-function scadF24(ym){ let [y,m]=ym.split('-').map(Number); m++; if(m>12){m=1;y++;} return y+'-'+String(m).padStart(2,'0')+'-16'; }
+function scadF24(ym){ let [y,m]=ym.split('-').map(Number); m++; if(m>12){m=1;y++;} return feriale(y+'-'+String(m).padStart(2,'0')+(m===8?'-20':'-16')); }
 
 // I box venduti (righe «Acconto box») si tolgono dalla previsione partendo dal
 // primo trimestre previsto non consolidato; i trimestri consolidati restano.
@@ -585,6 +672,69 @@ function scalaVendite(vend, nVend){
   return out;
 }
 
+// Liquidazioni trimestrali. Ordinaria: conta la data del documento (per i SAL la
+// firma); per cassa: conta la data in cui il movimento passa in banca.
+function liquida(inc,out,perCassa){
+  const p=S.par, deb={}, cred={};
+  const metti=(o,m)=>{ const {y,q}=quarterOf(perCassa?m.d:m.doc); o[y*4+q]=(o[y*4+q]||0)+m.iva; };
+  inc.forEach(m=>metti(deb,m)); out.forEach(m=>metti(cred,m));
+  const keys=[...new Set([...Object.keys(deb),...Object.keys(cred)].map(Number))].sort((a,b)=>a-b);
+  const liq=[]; let carry=+p.ivacred||0;
+  for(const k of keys){
+    const q=((k-1)%4)+1, y=(k-q)/4;
+    const D=deb[k]||0, C=cred[k]||0, rip=carry, net=D-C-rip;
+    const vers=Math.max(0,net), intv=vers*p.intiva/100;
+    carry=Math.max(0,-net);
+    liq.push({per:q+'T '+y, scad:scadIVA(y,q), deb:D, cred:C, rip, vers:vers+intv, carry});
+  }
+  return liq;
+}
+
+// ---------------- deduzioni ----------------
+// Importi che nessuno ha inserito ma che si ricavano dai dati. Non toccano mai la
+// cassa effettiva: entrano solo nel saldo previsto, e solo se p.ded è acceso.
+const giorniTra=(a,b)=>Math.abs(new Date(a+'T12:00:00')-new Date(b+'T12:00:00'))/864e5;
+const E_F24=/\bF24\b|delega unificata/i, E_LEGALE=/studio legale|\bavv\.|avvocat|notai/i;
+// parcella pagata al netto: netto = compenso × (1,04 cassa × 1,22 IVA − 0,20 ritenuta)
+const ritDaNetto=netto=>netto/(1.04*1.22-0.2)*0.2;
+
+function deduci(liq,out,p){
+  const f24=S.base.filter(r=>r[2]==='U'&&r[B.eff]&&r[0]&&E_F24.test(r[1])).map(r=>({d:r[0],tot:totRiga(r,B),resto:totRiga(r,B),usi:[]}));
+  const previsti=[...S.base.filter(r=>r[2]==='U'&&!r[B.eff]).map(r=>[r[0],r[1]]),...S.usc.filter(r=>!r[U.eff]).map(r=>[r[1],r[0]])];
+  const ded=[], mesi={};
+  for(const m of out){
+    let rit=m.rit||0, st=0;
+    if(rit<0.005 && m.base && m.iva>0 && E_LEGALE.test(m.voce)){ rit=ritDaNetto(m.imp+m.iva); st=1; }
+    if(rit>0.005){ const o=mesi[m.d.slice(0,7)]=mesi[m.d.slice(0,7)]||{tot:0,st:0}; o.tot+=rit; o.st+=st; }
+  }
+  for(const k of Object.keys(mesi).sort()) ded.push({tipo:'rit', d:scadF24(k), voce:'F24 ritenute '+k.slice(5)+'/'+k.slice(0,4), importo:r2(mesi[k].tot),
+    perche: mesi[k].st ? 'Ricavata da '+mesi[k].st+(mesi[k].st===1?' parcella pagata':' parcelle pagate')+' al netto, dove la ritenuta non è indicata.' : 'Somma delle ritenute indicate nelle uscite di quel mese.'});
+  for(const l of liq) if(l.vers>0.005) ded.push({tipo:'iva', d:l.scad, voce:'Versamento IVA '+l.per, importo:r2(l.vers),
+    perche:'IVA sulle entrate meno IVA sulle uscite del trimestre'+(l.rip>0.005?', meno il credito di '+eur(l.rip):'')+(p.intiva?', più '+String(p.intiva).replace('.',',')+'%.':'.')});
+  // confronto con gli F24 già usciti dalla banca, dal riscontro più forte al più debole
+  const prove=[
+    [(x,f)=>f.usi.length===0&&Math.abs(f.tot-x.importo)<=1, 'Pagata: c’è un F24 dello stesso importo', 'certa'],
+    [(x,f)=>f.usi.length===0&&f.tot>=x.importo&&f.tot<=x.importo*1.03, 'C’è un F24 quasi uguale', 'probabile'],
+    [(x,f)=>f.resto>x.importo, 'Dovrebbe stare dentro un F24 più grande', 'probabile']];
+  for(const [ok,testo,grado] of prove) for(const x of ded){
+    if(x.f24) continue;
+    const f=f24.filter(f=>giorniTra(f.d,x.d)<=7&&ok(x,f)).sort((a,b)=>Math.abs(a.tot-x.importo)-Math.abs(b.tot-x.importo))[0];
+    if(f){ x.f24=f; x.grado=grado; f.usi.push(x); f.resto=r2(f.resto-x.importo); x.esito=testo+' ('+eur(f.tot)+' il '+dIT(f.d)+')'; }
+  }
+  for(const x of ded){
+    // stessa scadenza già scritta a mano fra i previsti: non si conta due volte
+    const mano=!x.f24&&previsti.find(([d,v])=>d&&giorniTra(d,x.d)<=10&&(x.tipo==='iva'?/\biva\b/i:/ritenut/i).test(v)&&/f24|versament|iva/i.test(v));
+    if(mano) x.esito='Già inserita a mano: «'+mano[1]+'»';
+    if(mano) x.grado='certa';
+    if(!x.grado) x.grado = x.tipo==='rit'&&x.d.slice(0,7)<=addGiorni(p.oggi,31).slice(0,7) ? 'probabile' : 'stima';
+    x.reg=!!(S.regolati&&S.regolati[x.voce]);
+    x.aperta=!x.f24&&!mano&&!x.reg;
+  }
+  // F24 pagati che i dati non spiegano; se la stessa cifra è rientrata, si spiegano da soli
+  const ignoti=f24.filter(f=>f.resto>=1000&&!f.usi.some(x=>f.tot<=x.importo*1.03)&&!S.base.some(r=>isEntrata(r[2])&&r[B.eff]&&giorniTra(r[0],f.d)<=7&&Math.abs(totRiga(r,B)-f.tot)<=1));
+  return {ded, ignoti};
+}
+
 // Movimento generato dall'app. Se è segnato come regolato resta visibile ma vale 0:
 // il pagamento vero, se c'è stato, è già nella cassa con la riga F24 inserita a mano.
 function autoMov(d,voce,importo){
@@ -598,7 +748,7 @@ function calcola(vend){
   const inc=[], out=[];
   for(const r of S.base){
     if(!r[0]||vuotaRiga(r,B)) continue;
-    (isEntrata(r[2])?inc:out).push({d:dataMov(r,p), voce:r[1], imp:+r[B.imp]||0, iva:+r[B.iva]||0, rit:+r[B.rit]||0, alt:+r[B.alt]||0, eff:r[B.eff]?1:0});
+    (isEntrata(r[2])?inc:out).push({d:dataMov(r,p), doc:r[0], base:1, voce:r[1], imp:+r[B.imp]||0, iva:+r[B.iva]||0, rit:+r[B.rit]||0, alt:+r[B.alt]||0, eff:r[B.eff]?1:0});
   }
   for(const r of S.usc){
     if(!r[1]||vuotaRiga(r,U)) continue;
@@ -630,30 +780,21 @@ function calcola(vend){
     if(Math.abs(imp)>0.005)
       inc.push({d:p.rogito, voce:'Saldo '+nVend+' box venduti al rogito (prezzo − acconti)', imp, iva, rit:0, alt:0, eff:0});
   }
-  const deb={}, cred={};
-  for(const m of inc){ const {y,q}=quarterOf(m.d); deb[y*4+q]=(deb[y*4+q]||0)+m.iva; }
-  for(const m of out){ const {y,q}=quarterOf(m.d); cred[y*4+q]=(cred[y*4+q]||0)+m.iva; }
-  const keys=[...new Set([...Object.keys(deb),...Object.keys(cred)].map(Number))].sort((a,b)=>a-b);
-  const liq=[]; let carry=0;
-  for(const k of keys){
-    const q=((k-1)%4)+1, y=(k-q)/4;
-    const D=deb[k]||0, C=cred[k]||0, rip=carry;
-    const net=D-C-rip;
-    const vers=Math.max(0,net), intv=vers*p.intiva/100;
-    carry=Math.max(0,-net);
-    liq.push({per:q+'T '+y, scad:scadIVA(y,q), deb:D, cred:C, rip, vers:vers+intv, carry});
-  }
+  for(const m of inc.concat(out)) if(!m.doc) m.doc=m.d;
+  const cassaIva = +p.regime===2;
+  const liq = liquida(inc,out,cassaIva);
+  const {ded, ignoti} = deduci(liq,out,p);
+  // riserva: IVA non ancora pagata fino alla prossima scadenza. Finché il regime non
+  // è confermato si tiene il caso peggiore fra ordinaria e per cassa.
+  const prossima = [...new Set(liq.map(l=>l.scad))].sort().find(d=>d>p.oggi) || p.oggi;
+  const scoperta = dd => dd.filter(x=>x.tipo==='iva'&&x.aperta&&x.d<=prossima).reduce((t,x)=>t+x.importo,0);
+  const ris={qui:scoperta(ded), altra:0, scad:prossima};
+  if(+p.regime===0) ris.altra = scoperta(deduci(liquida(inc,out,true),out,p).ded);
   const mov=[{d:'2026-07-07',voce:'Capitale iniziale',m:p.cap0,eff:1}];
   const cassaDi = m => m.imp+m.iva+(m.alt||0)-(m.rit||0);   // quello che passa in banca
   for(const m of inc) mov.push({d:m.d,voce:m.voce,m:cassaDi(m),eff:m.eff});
   for(const m of out) mov.push({d:m.d,voce:m.voce,m:-cassaDi(m),eff:m.eff});
-  // con l'automatico spento la tabella IVA resta solo informativa e non muove la cassa
-  if(p.ivaauto) for(const l of liq) if(l.vers>0.005) mov.push(autoMov(l.scad,'Versamento IVA '+l.per,l.vers));
-  // ritenute d'acconto trattenute sulle uscite: versamento con F24 il 16 del mese successivo
-  const ritM={};
-  for(const m of out) if((m.rit||0)>0.005){ const k=m.d.slice(0,7); ritM[k]=(ritM[k]||0)+m.rit; }
-  if(p.f24rit) for(const k of Object.keys(ritM))
-    mov.push(autoMov(scadF24(k),'F24 ritenute '+k.slice(5)+'/'+k.slice(0,4),ritM[k]));
+  if(+p.ded) for(const x of ded) if(x.aperta||x.reg) mov.push(autoMov(x.d,x.voce,x.importo));
   // SAL: la data di firma/presentazione compare in calendario come promemoria (non muove cassa)
   for(const r of S.base) if(isSal(r[2]) && r[0] && !vuotaRiga(r,B))
     mov.push({d:r[0], voce:'SAL presentato — '+(r[1]||'')+' ('+(r[2]==='SE'?'incasso':'pagamento')+' a '+ggSal(r[2],p)+' gg)', m:0, eff:0, evt:1});
@@ -662,14 +803,14 @@ function calcola(vend){
   const byd=new Map(); for(const m of mov) byd.set(m.d,m.cassa);
   let minV=Infinity, minD=null;
   for(const [d,v] of byd) if(v<minV){minV=v;minD=d;}
-  let cassaEff=0, nEff=0, overdue=0;
+  let cassaEff=0, nEff=0, overdue=0; const scaduti=[];
   for(const m of mov){
     if(m.evt||m.reg){ m.late=false; continue; }          // promemoria SAL: non è un movimento
     if(m.eff){ cassaEff+=m.m; nEff++; }
-    else if(m.d<=p.oggi) overdue++;
+    else if(m.d<=p.oggi){ overdue++; if(!m.auto&&m.m<0) scaduti.push(m); }
     m.late = (!m.eff && m.d<=p.oggi);
   }
-  return {mov, liq, totBox, nVend, nPrev, sc, minV, minD, fin:c, cassaEff, nEff, overdue};
+  return {mov, liq, totBox, nVend, nPrev, sc, minV, minD, fin:c, cassaEff, nEff, overdue, scaduti, ded, ignoti, ris};
 }
 
 function trovaMinimo(){
@@ -725,7 +866,7 @@ function delBtn(arr,i,lbl){ const b=document.createElement('button'); b.classNam
 // Imponibile / IVA € / Ritenuta € / Altre spese € sono i dati veri; la IVA % è
 // solo una scorciatoia ed è sempre allineata all'aliquota effettiva della riga.
 function celleImporti(row,M,lbl){
-  const tdTot=document.createElement('td'); tdTot.className='num';
+  const tdTot=document.createElement('td'); tdTot.className='num tot';
   tdTot.title='Imponibile + IVA + Altre spese − Ritenuta: è il movimento sul conto';
   const sync=()=>{
     iIva.setVal(r2(row[M.iva])); iAl.setVal(row[M.al]); iImp.setVal(r2(row[M.imp]));
@@ -783,6 +924,38 @@ function classificaSAL(){
   setCloudStatus('✓ '+daFare.length+(daFare.length===1?' voce classificata':' voci classificate')+' come SAL: controllare le date di firma e salvare su cloud',true);
 }
 
+// ---------------- ricerca e filtri (solo vista: non toccano dati né calcoli) ----------------
+const F={base:'prev', mov:'dopo', q:''};
+// righe appena modificate: restano visibili finché non si cambia filtro o ricerca
+const tenute=new Set();
+const pulisci=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+// il punto delle migliaia è facoltativo: «68611,98» trova «68.611,98»
+const senzaPunti=t=>t.replace(/(\d)\.(?=\d{3})/g,'$1');
+function trova(testo){ if(!F.q) return true; const t=pulisci(testo); return t.includes(F.q)||senzaPunti(t).includes(senzaPunti(F.q)); }
+function applicaFiltri(){
+  const conta=(id,ok)=>{ let n=0,tot=0; document.querySelectorAll('#'+id+' tbody tr').forEach(tr=>{ const v=ok(tr); tr.hidden=!v; tot++; if(v) n++; }); return [n,tot]; };
+  const num=v=>r2(v).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const [nb,tb]=conta('tabBase',tr=>{ const r=tr._row;
+    if(tenute.has(r)) return true;
+    if(F.q){ const d=dataMov(r); return trova([r[1],r[0]?dIT(r[0]):'',d?dIT(d):'',num(r[B.imp]),num(totRiga(r,B))].join(' | ')); }
+    return F.base==='prev'?!r[B.eff] : F.base==='eff'?!!r[B.eff] : F.base==='sal'?isSal(r[2]) : F.base==='box'?isBox(r[2]) : true; });
+  const [nu]=conta('tabUsc',tr=>{ const r=tr._row; return tenute.has(r)||trova([r[0],r[1]?dIT(r[1]):'',num(r[U.imp]),num(totRiga(r,U))].join(' | ')); });
+  const [nm,tm]=conta('tabMov',tr=>F.q ? trova([...tr.cells].map(c=>c.textContent).join(' | '))
+    : F.mov==='dopo'?tr.dataset.d>=S.par.oggi : F.mov==='prima'?tr.dataset.d<S.par.oggi : true);
+  document.getElementById('nBase').textContent=nb+' righe su '+tb+(F.q?' (ricerca su tutte)':'');
+  document.getElementById('nMov').textContent=nm+' righe su '+tm+(F.q?' (ricerca su tutte)':'');
+  document.getElementById('nCerca').textContent=F.q?(nb+nu===0?'Nessun movimento':nb+nu===1?'1 movimento':nb+nu+' movimenti'):'';
+  document.querySelectorAll('#fBase button').forEach(b=>b.setAttribute('aria-pressed',!F.q&&b.dataset.f===F.base));
+  document.querySelectorAll('#fMov button').forEach(b=>b.setAttribute('aria-pressed',!F.q&&b.dataset.f===F.mov));
+  // sul telefono ogni riga diventa una scheda: serve il nome della colonna
+  for(const id of ['tabBase','tabUsc','tabMov','tabVend','tabIva']){ const h=[...document.querySelectorAll('#'+id+' th')].map(t=>t.textContent);
+    document.querySelectorAll('#'+id+' tbody tr').forEach(tr=>[...tr.cells].forEach((c,k)=>c.dataset.l=h[k]||'')); }
+}
+function azzeraRicerca(){ F.q=''; document.getElementById('cerca').value=''; tenute.clear(); }
+function vaiA(id){ const el=document.getElementById(id); if(el.tagName==='DETAILS') el.open=true; el.scrollIntoView({block:'start'}); }
+function mostraRiga(tab,r){ const tr=[...document.querySelectorAll('#'+tab+' tbody tr')].find(t=>t._row===r); if(!tr) return;
+  tr.classList.add('nuova'); tr.scrollIntoView({block:'center'}); const t=tr.querySelector('input.tx'); t.focus({preventScroll:true}); t.select(); }
+
 function buildTables(){
   normalizza();
   const tv=document.querySelector('#tabVend tbody'); tv.innerHTML='';
@@ -801,18 +974,22 @@ function buildTables(){
   const tu=document.querySelector('#tabUsc tbody'); tu.innerHTML='';
   S.usc.forEach((row,i)=>{
     const tr=document.createElement('tr');
+    tr._row=row; tr.classList.add('usc');
     const lbl='Uscita «'+row[0]+'»';
-    const cells=celleImporti(row,U,lbl);
-    tr.append(td(inp(row[0],'text',v=>row[0]=v,'tx',lbl+' — descrizione')),
+    const [cImp,cAl,cIva,cRit,cAlt,cTot]=celleImporti(row,U,lbl);
+    const cVoce=td(inp(row[0],'text',v=>row[0]=v,'tx',lbl+' — descrizione')); cVoce.className='cvoce'; cVoce.title=row[0];
+    cImp.className='cimp';
+    tr.append(td(chk(row[U.eff],v=>row[U.eff]=v,lbl)),
       td(inp(row[1],'date',v=>row[1]=v,'dt',lbl+' — data')),
-      ...cells,
-      td(chk(row[U.eff],v=>row[U.eff]=v,lbl)), td(delBtn(S.usc,i,lbl)));
+      cVoce, cTot, cImp,cAl,cIva,cRit,cAlt, td(delBtn(S.usc,i,lbl)));
     bloccaRiga(tr,row[U.eff]);
     tu.append(tr);
   });
   const tb=document.querySelector('#tabBase tbody'); tb.innerHTML='';
-  S.base.forEach((row,i)=>{
-    const tr=document.createElement('tr');
+  const ordine=S.base.map((row,i)=>({row,i,d:dataMov(row)||''})).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.i-b.i);
+  if(F.base==='eff') ordine.reverse();          // già avvenuti: i più recenti in alto
+  ordine.forEach(({row,i})=>{
+    const tr=document.createElement('tr'); tr._row=row; tr.classList.add(isEntrata(row[2])?'ent':'usc');
     const dMov=dataMov(row);
     if(!row[B.eff] && dMov && dMov<=S.par.oggi) tr.classList.add('todo');
     const lbl='Movimento «'+row[1]+'»';
@@ -870,10 +1047,12 @@ function buildTables(){
       const l2=document.createElement('span'); l2.className='salpre'; l2.textContent='× €';
       wrap.append(l1,iN,l2,iP); cellTipo.append(wrap);
     }
-    tr.append(cellData,
-      td(inp(row[1],'text',v=>row[1]=v,'tx',lbl+' — voce')), cellTipo,
-      ...celleImporti(row,B,lbl),
+    const [cImp,cAl,cIva,cRit,cAlt,cTot]=celleImporti(row,B,lbl);
+    const cVoce=td(inp(row[1],'text',v=>row[1]=v,'tx',lbl+' — voce')); cVoce.className='cvoce'; cVoce.title=row[1];
+    cImp.className='cimp';
+    tr.append(
       td(chk(row[B.eff],v=>{ row[B.eff]=v; if(isSal(row[2])) row[B.sal]= v ? dataMov(row) : ''; },lbl)),
+      cellData, cVoce, cellTipo, cTot, cImp,cAl,cIva,cRit,cAlt,
       td(delBtn(S.base,i,lbl)));
     bloccaRiga(tr,row[B.eff]);
     tb.append(tr);
@@ -1016,12 +1195,71 @@ function vistaMesi(n){
   let rt=null; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>{ if(CH.full) renderChart(); },120); });
 })();
 
+// pannello «Situazione ad oggi»: prima il certo, poi le deduzioni con il loro perché
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function cambiaRegolato(voce,si){
+  if(si) S.regolati[voce]=1; else delete S.regolati[voce];
+  log('«'+voce+'» — '+(si?'segnato già pagato / non dovuto':'riportato da versare'));
+  refresh();
+}
+function renderOggi(r){
+  const p=S.par, el=id=>document.getElementById(id), reg=+p.regime;
+  const scad=-r.scaduti.reduce((t,m)=>t+m.m,0), ris=Math.max(r.ris.qui,r.ris.altra), dopo=r.cassaEff-scad;
+  el('oCassa').textContent=eur(r.cassaEff);
+  el('oScad').textContent=eur(scad);
+  el('oScadN').textContent=r.scaduti.length ? r.scaduti.slice(0,3).map(m=>m.voce+' ('+dIT(m.d)+')').join(', ')+(r.scaduti.length>3?' e altri '+(r.scaduti.length-3):'')+'. Se è già pagato, spunta «Eff.».' : 'Nessuna uscita prevista è rimasta indietro.';
+  el('oRis').textContent=eur(ris);
+  el('oRisN').textContent = reg===0 && r.ris.altra>r.ris.qui
+    ? 'Per prudenza, finché il regime non è confermato. Se è ordinaria bastano '+eur(r.ris.qui)+' entro il '+dIT(r.ris.scad)+'.'
+    : ris>0.005 ? 'Deduzione: IVA stimata entro il '+dIT(r.ris.scad)+'.' : 'Nessuna IVA stimata fino al '+dIT(r.ris.scad)+'.';
+  el('oEsito').innerHTML='Pagato lo scaduto '+(dopo<0?'mancano':'restano')+' <b>'+eur(Math.abs(dopo))+'</b>. '
+    +(ris>0.005 ? (dopo-ris>=0 ? 'Tenendo da parte anche l’IVA, ne restano liberi <b>'+eur(dopo-ris)+'</b>.' : 'Non bastano a coprire anche l’IVA da tenere da parte: mancano <b>'+eur(ris-dopo)+'</b>, da ricostituire con i prossimi incassi.') : '');
+  document.querySelectorAll('#fDed button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===+p.ded));
+  const limite=addGiorni(p.oggi,365), ap=r.ded.filter(x=>(x.aperta||x.reg)&&x.d<=limite).sort((a,b)=>a.d<b.d?-1:1);
+  const oltre=r.ded.filter(x=>x.aperta&&x.d>limite);
+  const riga=(x,fine)=>'<div class="driga'+(x.reg?' reg':'')+'"><span>'+dIT(x.d)+'</span><div><b>'+esc(x.voce)+'</b> <span class="grado '+x.grado+'">'+x.grado+'</span><div class="small">'+esc(x.esito||x.perche)+(x.aperta&&x.d<=p.oggi?' Scaduta: non trovo un F24 che la copra.':'')+'</div></div><span class="dimp ipo">'+eur(x.importo)+'</span>'+fine+'</div>';
+  el('dAperte').innerHTML=(ap.map(x=>riga(x,'<label><input type="checkbox" data-voce="'+esc(x.voce)+'"'+(x.reg?' checked':'')+'> già pagata / non dovuta</label>')).join('')||'<p class="small">Nessuna deduzione aperta nei prossimi 12 mesi.</p>')
+    +(oltre.length?'<p class="small">Oltre i 12 mesi: altri '+eur(oltre.reduce((t,x)=>t+x.importo,0))+', nel dettaglio in «Saldo giorno per giorno».</p>':'');
+  el('dAperte').querySelectorAll('input').forEach(c=>c.addEventListener('change',()=>cambiaRegolato(c.dataset.voce,c.checked)));
+  const pag=r.ded.filter(x=>x.esito&&!x.reg);
+  el('dPagT').textContent='Già coperte, non contate di nuovo ('+pag.length+')';
+  el('dPag').innerHTML=pag.map(x=>riga(x,'<span></span>')).join('')||'<p class="small">Nessuna.</p>';
+  const q=[];
+  if(reg===0) q.push('L’IVA è ordinaria trimestrale, come sembra dalle carte, e non per cassa? Basta una conferma, da impostare in Parametri, «Regime IVA».');
+  if(!+p.ivacred) q.push('Quanto credito IVA resta da prima di luglio 2026? Si inserisce in Parametri.');
+  if(p.oggi.slice(5)>='12-20'||p.oggi.slice(5)<'03-16') q.push('Era dovuto l’acconto IVA di dicembre? Se sì, è stato versato?');
+  for(const f of r.ignoti) q.push('Che cosa copre l’F24 di '+eur(f.tot)+' del '+dIT(f.d)+'?'+(f.usi.length?' Le ritenute ne spiegano solo '+eur(f.tot-f.resto)+'.':'')
+    +(/-(06|12)-1[5-8]$/.test(f.d)?' È il giorno dell’IMU: probabilmente è quella.':/-(03|05|11)-1[5-8]$|-08-2[0-2]$/.test(f.d)?' È una scadenza IVA: il resto potrebbe essere l’IVA del trimestre.':''));
+  for(const x of r.ded) if(x.aperta&&x.d<=p.oggi) q.push(x.voce+', '+eur(x.importo)+': è stata pagata?');
+  const pr=ap.find(x=>x.tipo==='iva'&&x.aperta&&x.d>p.oggi);
+  if(pr) q.push('Per il '+dIT(pr.d)+' stimo '+eur(pr.importo)+' di IVA: torna?');
+  el('dChiedi').innerHTML=q.map(t=>'<li>'+esc(t)+'</li>').join('')||'<li>Niente in sospeso.</li>';
+  el('nTit').textContent='Fatti accertati ('+S.note.length+')';
+  el('nLista').innerHTML=S.note.map((n,i)=>'<li>'+esc(n.t)+(n.f?' <span class="small">'+esc(n.f)+'</span>':'')+' <button class="del" data-i="'+i+'" aria-label="Elimina questo fatto" title="Elimina">✕</button></li>').join('')||'<li class="small">Nessun fatto inserito.</li>';
+  el('ivaReg').textContent=['ordinaria, da confermare','ordinaria','per cassa'][reg];
+}
+document.getElementById('nLista').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||!confirm('Eliminare questo fatto?')) return;
+  S.note.splice(+b.dataset.i,1); log('Eliminato un fatto accertato'); refresh();
+});
+function aggiungiNota(){
+  const c=document.getElementById('nNuova'), t=c.value.trim(); if(!t) return;
+  S.note.push({t,f:''}); c.value=''; log('Aggiunto un fatto accertato'); refresh();
+}
+document.getElementById('btnNota').onclick=aggiungiNota;
+document.getElementById('nNuova').addEventListener('keydown',e=>{ if(e.key==='Enter') aggiungiNota(); });
+document.getElementById('fDed').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  S.par.ded=+b.dataset.f; log('Deduzioni nel saldo previsto: '+(S.par.ded?'incluse':'escluse')); refresh();
+});
+
 function refresh(){
   for(const k of Object.keys(S.par)){
     const el=document.getElementById(k); if(!el) continue;
     S.par[k]= (k==='rogito'||k==='oggi'||k==='utente') ? el.value : +el.value;
   }
   const r=calcola();
+  renderOggi(r);
   const okMin=r.minV>=S.par.margine, okFin=r.fin>=S.par.margine, ok=okMin&&okFin;
   document.getElementById('kVerd').innerHTML='<span class="badge '+(ok?'ok':'ko')+'">'+(ok?'SOSTENIBILE':'NON SOSTENIBILE')+'</span>';
   document.getElementById('kBox').textContent=r.totBox;
@@ -1051,18 +1289,17 @@ function refresh(){
   }
   const tm=document.querySelector('#tabMov tbody'); tm.innerHTML='';
   for(const m of r.mov){
-    const st = m.auto ? '<label style="display:inline-flex;align-items:center;gap:5px;margin:0"><input type="checkbox" class="creg" data-voce="'+m.voce+'" style="width:15px;height:15px"'+(m.reg?' checked':'')+'> già pagato con F24 a mano / non dovuto'+(m.reg?' ('+eur(m.importo)+')':'')+'</label>'
+    const st = m.auto ? '<label style="display:inline-flex;align-items:center;gap:5px;margin:0"><input type="checkbox" class="creg" data-voce="'+m.voce+'" style="width:15px;height:15px"'+(m.reg?' checked':'')+'> già pagato / non dovuto'+(m.reg?' ('+eur(m.importo)+')':'')+'</label>'
       : m.evt ? '<span class="evt">▪ SAL presentato</span>'
       : m.eff ? '<span class="eff">✓ effettivo</span>'
       : (m.late ? '<span class="late">da riconciliare</span>' : '<span class="prev">previsto</span>');
     const cls = m.evt ? ' class="evt"' : (m.late ? ' class="todo"' : '');
-    tm.insertAdjacentHTML('beforeend',`<tr${cls}><td>${dIT(m.d)}</td><td>${m.voce}</td><td>${st}</td><td class="num">${m.m>0?eur(m.m):''}</td><td class="num">${m.m<0?eur(-m.m):''}</td><td class="num ${m.cassa<S.par.margine?'neg':''}">${m.evt?'':eur(m.cassa)}</td></tr>`);
+    tm.insertAdjacentHTML('beforeend',`<tr${cls} data-d="${m.d}"><td>${dIT(m.d)}</td><td class="voce">${m.voce}</td><td>${st}</td><td class="num">${m.m>0?eur(m.m):''}</td><td class="num">${m.m<0?eur(-m.m):''}</td><td class="num ${m.cassa<S.par.margine?'neg':''}">${m.evt?'':eur(m.cassa)}</td></tr>`);
   }
   tm.querySelectorAll('.creg').forEach(c=>c.addEventListener('change',()=>{
-    if(c.checked) S.regolati[c.dataset.voce]=1; else delete S.regolati[c.dataset.voce];
-    log('«'+c.dataset.voce+'» — '+(c.checked?'segnato già pagato / non dovuto':'riportato da versare'));
-    refresh();
+    cambiaRegolato(c.dataset.voce,c.checked);
   }));
+  applicaFiltri();
   renderLog();
   renderSaveInfo();
 }
@@ -1075,9 +1312,9 @@ document.getElementById('btnMin').onclick=()=>{
   refresh();
 };
 document.getElementById('btnAddQ').onclick=()=>{S.vend.push(['2027-06-15',0,0]); log('Aggiunto trimestre di vendita'); buildTables(); refresh();};
-document.getElementById('btnAddU').onclick=()=>{S.usc.push(['Nuova voce','2027-01-01',0,22,0,0,0,0]); log('Aggiunta nuova uscita'); buildTables(); refresh();};
+document.getElementById('btnAddU').onclick=()=>{const r=['Nuova voce','2027-01-01',0,22,0,0,0,0]; S.usc.push(r); log('Aggiunta nuova uscita'); azzeraRicerca(); buildTables(); refresh(); mostraRiga('tabUsc',r);};
 document.getElementById('btnSalAuto').onclick=classificaSAL;
-document.getElementById('btnAddB').onclick=()=>{S.base.push(['2027-01-01','Nuovo movimento','E',0,22,0,0,0,0]); log('Aggiunto movimento base'); buildTables(); refresh();};
+document.getElementById('btnAddB').onclick=()=>{const r=[oggiLocale(),'Nuovo movimento','E',0,22,0,0,0,0]; S.base.push(r); log('Aggiunto movimento base'); azzeraRicerca(); tenute.add(r); buildTables(); refresh(); mostraRiga('tabBase',r);};
 document.getElementById('btnClearLog').onclick=()=>{S.log=[]; renderLog();};
 document.getElementById('btnSaveCloud').onclick=salvaCloud;
 document.getElementById('btnReload').onclick=()=>caricaCloud(false);
@@ -1099,6 +1336,14 @@ document.getElementById('fileImp').addEventListener('change',e=>{
   const rd=new FileReader();
   rd.onload=()=>{ try{
     const d=JSON.parse(rd.result);
+    if(Array.isArray(d.note)&&!d.base){
+      const nuove=d.note.filter(n=>n&&n.t&&!S.note.some(o=>o.t===n.t));
+      S.note.push(...nuove.map(n=>({t:String(n.t),f:String(n.f||'')})));
+      log('Aggiunti '+nuove.length+' fatti accertati da file'); refresh();
+      document.getElementById('nTit').parentElement.open=true; vaiA('nTit');
+      setCloudStatus('✓ Aggiunti '+nuove.length+' fatti accertati: premi «Salva su cloud» per conservarli',true);
+      e.target.value=''; return;
+    }
     const u=currentUser;
     S=d; normalizza();
     if(u) S.par.utente=u;
@@ -1130,6 +1375,18 @@ document.getElementById('antEur').addEventListener('change',()=>{
   log('Anticipo per box: '+eurV.toLocaleString('it-IT')+' € → '+pct+'% (era '+prevPct+'%)');
   refresh();
 });
+
+document.getElementById('cerca').addEventListener('input',e=>{
+  const prima=F.q; F.q=pulisci(e.target.value); tenute.clear(); applicaFiltri();
+  if(F.q&&!prima) vaiA('sMov');                 // porta subito ai risultati
+});
+for(const [box,k] of [['fBase','base'],['fMov','mov']]) document.getElementById(box).addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  azzeraRicerca(); F[k]=b.dataset.f; if(k==='base') buildTables(); refresh();
+});
+for(const id of ['tabBase','tabUsc']) document.getElementById(id).addEventListener('change',e=>{ const tr=e.target.closest('tr'); if(tr&&tr._row) tenute.add(tr._row); },true);
+document.querySelectorAll('#barra .link a').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); vaiA(a.getAttribute('href').slice(1)); }));
+document.getElementById('btnSalva2').onclick=salvaCloud;
 
 buildTables(); refresh();
 caricaCloud(true);
