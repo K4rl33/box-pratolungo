@@ -164,9 +164,9 @@ h3{font-size:16px;margin:18px 0 2px} #sOggi p{margin:0 0 8px;max-width:80ch}
     <div class="ipo"><div class="l">IVA da tenere da parte</div><div class="v" id="oRis"></div><div class="small" id="oRisN"></div></div>
   </div>
   <p class="esito" id="oEsito"></p>
-  <h3>Deduzioni plausibili</h3>
-  <p class="small">Le calcola l’app dai movimenti: nessuna è confermata dal commercialista. Se una è già pagata o non è dovuta, spuntala.</p>
-  <div class="filtri" id="fDed"><span>Nel saldo previsto conta</span><button type="button" data-f="0">Solo quello che ho inserito</button><button type="button" data-f="1">Anche le deduzioni</button></div>
+  <h3>Tasse in arrivo (stimate)</h3>
+  <p class="small">IVA e ritenute che l’app calcola dai movimenti inseriti: gli importi cambiano quando aggiungi fatture o vendite. Se una è già pagata o non è dovuta, spuntala.</p>
+  <div class="filtri" id="fDed"><span>Nel saldo previsto conta</span><button type="button" data-f="0">Solo quello che ho inserito</button><button type="button" data-f="1">Anche le tasse stimate</button></div>
   <div id="dAperte"></div>
   <details class="aiuto"><summary id="dPagT"></summary><div id="dPag"></div></details>
   <details class="aiuto"><summary id="nTit"></summary><ul id="nLista"></ul>
@@ -305,7 +305,7 @@ h3{font-size:16px;margin:18px 0 2px} #sOggi p{margin:0 0 8px;max-width:80ch}
 'use strict';
 // ================== CONFIGURAZIONE CLOUD ==================
 const CONFIG={owner:'K4rl33',repo:'box-pratolungo',file:'dati.json',branch:'main'};
-const APP_VER = '6.6 del 29/12/2026';
+const APP_VER = '6.7 del 29/12/2026';
 function oggiLocale(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 // ==========================================================
 // base: [data, voce, tipo, imponibile, aliquota%, effettivo 0/1, IVA €, ritenuta €, altre spese €, scadenza SAL fissata]
@@ -1214,14 +1214,14 @@ function renderOggi(r){
   el('oScad').textContent=eur(scad);
   el('oScadN').textContent=r.scaduti.length ? r.scaduti.slice(0,3).map(m=>m.voce+' ('+dIT(m.d)+')').join(', ')+(r.scaduti.length>3?' e altri '+(r.scaduti.length-3):'')+'. Se è già pagato, spunta «Eff.».' : 'Nessuna uscita prevista è rimasta indietro.';
   el('oRis').textContent=eur(ris);
-  el('oRisN').textContent = ris>0.005 ? 'Deduzione: IVA stimata entro il '+dIT(r.ris.scad)+'.' : 'Nessuna IVA stimata fino al '+dIT(r.ris.scad)+'.';
+  el('oRisN').textContent = ris>0.005 ? 'Stima dell’IVA da versare entro il '+dIT(r.ris.scad)+'.' : 'Nessuna IVA stimata fino al '+dIT(r.ris.scad)+'.';
   el('oEsito').innerHTML='Pagato lo scaduto '+(dopo<0?'mancano':'restano')+' <b>'+eur(Math.abs(dopo))+'</b>. '
     +(ris>0.005 ? (dopo-ris>=0 ? 'Tenendo da parte anche l’IVA, ne restano liberi <b>'+eur(dopo-ris)+'</b>.' : 'Non bastano a coprire anche l’IVA da tenere da parte: mancano <b>'+eur(ris-dopo)+'</b>, da ricostituire con i prossimi incassi.') : '');
   document.querySelectorAll('#fDed button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===+p.ded));
   const limite=addGiorni(p.oggi,365), ap=r.ded.filter(x=>(x.aperta||x.reg)&&x.d<=limite).sort((a,b)=>a.d<b.d?-1:1);
   const oltre=r.ded.filter(x=>x.aperta&&x.d>limite);
   const riga=(x,fine)=>'<div class="driga'+(x.reg?' reg':'')+'"><span>'+dIT(x.d)+'</span><div><b>'+esc(x.voce)+'</b> <span class="grado '+x.grado+'">'+x.grado+'</span><div class="small">'+esc(x.esito||x.perche)+(x.aperta&&x.d<=p.oggi?' Scaduta: non trovo un F24 che la copra.':'')+'</div></div><span class="dimp ipo">'+eur(x.importo)+'</span>'+fine+'</div>';
-  el('dAperte').innerHTML=(ap.map(x=>riga(x,'<label><input type="checkbox" data-voce="'+esc(x.voce)+'"'+(x.reg?' checked':'')+'> già pagata / non dovuta</label>')).join('')||'<p class="small">Nessuna deduzione aperta nei prossimi 12 mesi.</p>')
+  el('dAperte').innerHTML=(ap.map(x=>riga(x,'<label><input type="checkbox" data-voce="'+esc(x.voce)+'"'+(x.reg?' checked':'')+'> già pagata / non dovuta</label>')).join('')||'<p class="small">Nessuna tassa stimata nei prossimi 12 mesi.</p>')
     +(oltre.length?'<p class="small">Oltre i 12 mesi: altri '+eur(oltre.reduce((t,x)=>t+x.importo,0))+', nel dettaglio in «Saldo giorno per giorno».</p>':'');
   el('dAperte').querySelectorAll('input').forEach(c=>c.addEventListener('change',()=>cambiaRegolato(c.dataset.voce,c.checked)));
   const pag=r.ded.filter(x=>x.esito&&!x.reg);
@@ -1252,7 +1252,7 @@ document.getElementById('btnNota').onclick=aggiungiNota;
 document.getElementById('nNuova').addEventListener('keydown',e=>{ if(e.key==='Enter') aggiungiNota(); });
 document.getElementById('fDed').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
-  S.par.ded=+b.dataset.f; log('Deduzioni nel saldo previsto: '+(S.par.ded?'incluse':'escluse')); refresh();
+  S.par.ded=+b.dataset.f; log('Tasse stimate nel saldo previsto: '+(S.par.ded?'incluse':'escluse')); refresh();
 });
 
 function refresh(){
